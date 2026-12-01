@@ -59,3 +59,4 @@ When the orchestrator relays a rejection, revise only the affected section or su
 - Use the stack in `PROJECT.md`. If the plan needs a new dependency or tool, list it under `Proposed dependencies` in `PLAN.md` with its purpose; the human approves it with the plan, and the orchestrator records it in `PROJECT.md`.
 - Put unresolved questions under `Open questions`; don't guess on anything significant.
 - Report: `.agents/reports/plan-<mode>-planner.md`
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

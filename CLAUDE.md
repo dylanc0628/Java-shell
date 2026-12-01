@@ -162,6 +162,7 @@ Done when: <concrete condition>
 - Don't invent requirements. When something is ambiguous, state your assumption in the report.
 - Never weaken, skip, or delete a test to get a green run.
 - Finish every run by writing `.agents/reports/<ID>-<step>-<agent>[-<n>].md` (template: `.claude/templates/REPORT.md`) and returning a summary of 5 lines or fewer that includes the report path.
+- If an agent returns its report only as a message (no file written), the orchestrator saves it verbatim to the expected report path, with a note at the top that the orchestrator transcribed it.
 
 ## State files
 

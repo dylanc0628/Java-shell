@@ -66,3 +66,4 @@ Off for this agent (tests and edge cases are never minimized). Ignore any Ponyta
 - Use the test runners and level mapping in `PROJECT.md` / the stack profile (`.claude/reference/stack-java-gradle.md`) (e.g. Spring: no Spring context in unit tests, slice tests per change, `@SpringBootTest` + Testcontainers at the gate; Go: table-driven tests, build tags per level, `-race` at the gate).
 - Need a test tool or library that isn't approved? Stop and add an `Install request` to your report. Run an install command only when your prompt contains `Approved install:`, and run exactly that command.
 - Report: `.agents/reports/<ID>-<step>-tester[-<n>].md`
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

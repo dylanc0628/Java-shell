@@ -1,5 +1,6 @@
 plugins {
     application
+    `jvm-test-suite`
 }
 
 java {
@@ -26,4 +27,55 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+tasks.check {
+    dependsOn(testing.suites.named("integrationTest"), testing.suites.named("e2eTest"))
+}
+
+testing {
+    suites {
+        register<JvmTestSuite>("integrationTest") {
+            useJUnitJupiter()
+            dependencies {
+                implementation(project())
+                implementation(platform(libs.junit.bom))
+                implementation(libs.assertj.core)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
+            targets.configureEach {
+                testTask {
+                    val mainRuntime = files(
+                        sourceSets.main.map { it.runtimeClasspath }
+                    )
+                    inputs.files(mainRuntime).withPropertyName("shellClasspath")
+                    jvmArgumentProviders.add(
+                        CommandLineArgumentProvider {
+                            listOf("-Dshell.classpath=" + mainRuntime.asPath)
+                        }
+                    )
+                }
+            }
+        }
+        register<JvmTestSuite>("e2eTest") {
+            useJUnitJupiter()
+            dependencies {
+                implementation(platform(libs.junit.bom))
+                implementation(libs.assertj.core)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
+            targets.configureEach {
+                testTask {
+                    val installDir = tasks.installDist.map { it.destinationDir }
+                    dependsOn(tasks.installDist)
+                    shouldRunAfter(tasks.test, testing.suites.named("integrationTest"))
+                    jvmArgumentProviders.add(
+                        CommandLineArgumentProvider {
+                            listOf("-Dshell.installDir=" + installDir.get().absolutePath)
+                        }
+                    )
+                }
+            }
+        }
+    }
 }

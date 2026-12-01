@@ -36,3 +36,4 @@ Off for this agent (it is built for code, not docs). Ignore any Ponytail mode se
 - Need a doc tool that isn't approved (e.g. Doxygen isn't installed)? Stop and add an `Install request` to your report. Run an install command only when your prompt contains `Approved install:`, and run exactly that command.
 - If you build the code from the docs and it doesn't match, report the discrepancy; don't paper over it.
 - Report: `.agents/reports/<ID>-document-documentor.md`
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

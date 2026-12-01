@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 - Gradle build (wrapper 9.8.0, Kotlin DSL, `application` plugin, Java 25 toolchain). Main class `shell.Main`,
   start script `build/install/java-shell/bin/java-shell` from `./gradlew installDist`.
 - Unit test suite (`./gradlew test`) with JUnit 5 and AssertJ.
+- `integrationTest` suite (`./gradlew integrationTest`, `src/integrationTest/java`). Receives the main runtime classpath
+  in system property `shell.classpath`.
+- `e2eTest` suite (`./gradlew e2eTest`, `src/e2eTest/java`). Runs `installDist` first and receives the install directory
+  in system property `shell.installDir`.
+- `./gradlew check` runs the unit, integration and E2E suites.
 - `src/test/smoke/baseline-smoke.sh`: behavior pin for the start script (stdout, stderr class, exit code) for the main
   session and the four error cases.
 - `README.md` with build, run, and test instructions, and `CHANGELOG.md`.

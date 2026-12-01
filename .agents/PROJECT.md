@@ -86,7 +86,7 @@ Valid once the Gradle subtask is done:
 - Build, no tests (developer): `./gradlew assemble testClasses integrationTestClasses e2eTestClasses`
 - Smoke run (developer): `./gradlew installDist && printf 'echo hi\nexit\n' | build/install/java-shell/bin/java-shell`
 - Test (per-change levels): `./gradlew test integrationTest`
-- Test (all levels): `./gradlew test integrationTest e2eTest --rerun`
+- Test (all levels): `./gradlew test integrationTest e2eTest --rerun-tasks`
 - Lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest compileJava` (Error Prone and `-Xlint:all -Werror` run in `compileJava`)
 - Docs: `./gradlew javadoc`
 

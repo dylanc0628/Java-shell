@@ -54,3 +54,4 @@ Runs only after the tester confirms that all acceptance criteria are met.
 - Framework config counts as code (e.g. Spring annotations, `@Configuration`/`@Bean`). Don't add config that the framework's auto-configuration already provides.
 - **Adopted projects:** only touch files in the subtask's scope. Leave pre-existing code outside it as it is, even if it could be simpler; mention it under `Out of scope`.
 - Report: `.agents/reports/<ID>-<step>-developer[-<n>].md`
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

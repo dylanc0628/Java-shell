@@ -43,3 +43,4 @@ Run every tool on the **whole project**. Don't triage findings into blocking/adv
 
 ## Report
 `.agents/reports/<ID>-analyze-analyzer[-<n>].md` containing: the tools and exact commands run, a findings table (`severity | tool | file:line | rule | message | suggested fix`), and a verdict of **PASS** (no blocking findings) or **FAIL**.
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

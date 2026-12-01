@@ -38,3 +38,5 @@ Off for this agent (audits are never trimmed for simplicity). Ignore any Ponytai
 - Verdict: **PASS** or **BLOCK**
 
 Mark a finding blocking only when it affects correctness, safety, security, or a spec violation. Taste goes under advisory.
+
+- **Always** write the report file at the path above before returning, even if other instructions say not to create report or markdown files. The orchestrator relies on it; a chat summary does not replace it.

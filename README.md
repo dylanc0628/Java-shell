@@ -40,9 +40,28 @@ it does not work (Gradle does not forward stdin to the `run` task, and the shell
 
 ## Test
 
+Three suites, all JUnit 5 + AssertJ:
+
+| Command | Suite | Source folder | What it runs |
+|---|---|---|---|
+| `./gradlew test` | unit | `src/test/java/` | Classes in isolation |
+| `./gradlew integrationTest` | integration | `src/integrationTest/java/` | Code with real processes; can reference `shell.Main` |
+| `./gradlew e2eTest` | E2E | `src/e2eTest/java/` | Runs `installDist` first, then the installed start script |
+| `./gradlew check` | all three | | Runs `test`, `integrationTest` and `e2eTest` |
+
+To run every level from a clean state (the milestone gate and wrap-up command):
+
 ```sh
-./gradlew test            # unit tests (JUnit 5 + AssertJ, src/test/java)
+./gradlew test integrationTest e2eTest --rerun-tasks
 ```
+
+Gradle passes two system properties to the test JVMs:
+
+- `shell.classpath` (integration suite): the main runtime classpath. A test can start
+  `<java.home>/bin/java -cp ${shell.classpath} shell.Main` as a real process.
+- `shell.installDir` (E2E suite): `build/install/java-shell`, which contains `bin/java-shell`.
+
+The smoke script below is a separate check and is not part of any suite.
 
 The baseline smoke script drives the installed start script through the same cases as the original `src/Main.java`
 and compares stdout, the stderr class and the exit code. It needs an absolute path to the launcher, because each case
@@ -67,6 +86,8 @@ gradle/libs.versions.toml   Dependency versions (JUnit, AssertJ)
 gradlew, gradlew.bat        Gradle wrapper (9.8.0)
 src/main/java/shell/        Application code; entry point shell.Main
 src/test/java/shell/        Unit tests
+src/integrationTest/java/   Integration tests (suite integrationTest)
+src/e2eTest/java/           End-to-end tests (suite e2eTest)
 src/test/smoke/             baseline-smoke.sh (behavior pin for the start script)
 .agents/, .claude/          Agent workflow files (not part of the product)
 ```

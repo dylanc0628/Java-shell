@@ -11,7 +11,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | ID | Title | Kind | Type | Milestone | Risk | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | M1-01 | Gradle build, package move, unit suite | change | unit | M1 | normal | — | done |
-| M1-02 | `integrationTest` and `e2eTest` suites | new | integration | M1 | normal | M1-01 | pending |
+| M1-02 | `integrationTest` and `e2eTest` suites | new | integration | M1 | normal | M1-01 | done |
 | M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | pending |
 | M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | pending |
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | pending |
@@ -124,18 +124,18 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Add the two extra suites with the `jvm-test-suite` plugin and give them what the M2 harness and the E2E launcher need.
 
 **Acceptance criteria**
-- [ ] AC1: `./gradlew integrationTest` runs the JUnit 5 + AssertJ tests in `src/integrationTest/java`, which can reference `shell.Main`.
-- [ ] AC2: integration tests receive the main runtime classpath in system property `shell.classpath`; a test that runs `<java.home>/bin/java -cp ${shell.classpath} shell.Main` with stdin `exit\n` sees exit code 0 and stdout `$ `.
-- [ ] AC3: `./gradlew e2eTest` runs `installDist` first, and its tests receive system property `shell.installDir` pointing at `build/install/java-shell`, where `bin/java-shell` exists and is executable.
-- [ ] AC4: each suite runs only its own tests: the `test` report holds no IT/E2E class, the `integrationTest` report no unit/E2E class.
-- [ ] AC5: `./gradlew check --dry-run` lists `test`, `integrationTest` and `e2eTest`.
-- [ ] AC6: `./gradlew assemble testClasses integrationTestClasses e2eTestClasses` compiles all four source sets and runs no test task.
+- [x] AC1: `./gradlew integrationTest` runs the JUnit 5 + AssertJ tests in `src/integrationTest/java`, which can reference `shell.Main`.
+- [x] AC2: integration tests receive the main runtime classpath in system property `shell.classpath`; a test that runs `<java.home>/bin/java -cp ${shell.classpath} shell.Main` with stdin `exit\n` sees exit code 0 and stdout `$ `.
+- [x] AC3: `./gradlew e2eTest` runs `installDist` first, and its tests receive system property `shell.installDir` pointing at `build/install/java-shell`, where `bin/java-shell` exists and is executable.
+- [x] AC4: each suite runs only its own tests: the `test` report holds no IT/E2E class, the `integrationTest` report no unit/E2E class.
+- [x] AC5: `./gradlew check --dry-run` lists `test`, `integrationTest` and `e2eTest`.
+- [x] AC6: `./gradlew assemble testClasses integrationTestClasses e2eTestClasses` compiles all four source sets and runs no test task.
 
 **Notes / assumptions**
 - No install request: `jvm-test-suite` is a core plugin; JUnit/AssertJ were approved in M1-01.
 - Suggested: `e2eTest` `shouldRunAfter(test, integrationTest)`.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
