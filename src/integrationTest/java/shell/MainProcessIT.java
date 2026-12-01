@@ -28,7 +28,9 @@ class MainProcessIT {
             try (OutputStream stdin = process.getOutputStream()) {
                 stdin.write("exit\n".getBytes(StandardCharsets.UTF_8));
             }
-            assertThat(process.waitFor(20, TimeUnit.SECONDS)).as("process exited in time").isTrue();
+            assertThat(process.waitFor(20, TimeUnit.SECONDS))
+                    .as("process exited in time")
+                    .isTrue();
             assertThat(process.exitValue()).isZero();
             assertThat(out.get(5, TimeUnit.SECONDS)).isEqualTo("$ ");
         } finally {

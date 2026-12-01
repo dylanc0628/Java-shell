@@ -77,12 +77,24 @@ The four error cases (empty line, `cd` and `type` with no argument, EOF without 
 a crash (an uncaught exception with exit code 1). These are known bugs, not intended behavior. They are scheduled to be
 fixed in a later milestone.
 
+## Format
+
+Formatting is enforced with Spotless and palantir-java-format 2.103.0 (4-space indent, 120 columns). It covers the Java
+sources of all four source sets (`main`, `test`, `integrationTest`, `e2eTest`).
+
+| Command | What it does |
+|---|---|
+| `./gradlew spotlessCheck` | Fails if any Java file is not formatted. Part of `./gradlew check` |
+| `./gradlew spotlessApply` | Rewrites Java files in place to the formatted layout |
+
+Run `./gradlew spotlessApply` before committing. Formatting changes layout only, not tokens.
+
 ## Project layout
 
 ```
 build.gradle.kts            Gradle build (application plugin, Java 25 toolchain, main class shell.Main)
 settings.gradle.kts         Project name (java-shell)
-gradle/libs.versions.toml   Dependency versions (JUnit, AssertJ)
+gradle/libs.versions.toml   Dependency and plugin versions (JUnit, AssertJ, Spotless, palantir-java-format)
 gradlew, gradlew.bat        Gradle wrapper (9.8.0)
 src/main/java/shell/        Application code; entry point shell.Main
 src/test/java/shell/        Unit tests

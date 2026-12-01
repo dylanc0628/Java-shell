@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-//TODO: Redirection next
-//TODO: Add testing
-//TODO: Split Main into separate classes and a command interface
+// TODO: Redirection next
+// TODO: Add testing
+// TODO: Split Main into separate classes and a command interface
 
 public class Main {
     public static void main(String[] args) {
@@ -20,22 +20,21 @@ public class Main {
                 System.out.print("$ ");
 
                 List<String> arguments = tokenize(scanner.nextLine());
-                //System.err.println(arguments);
-                
+                // System.err.println(arguments);
+
                 switch (arguments.get(0)) {
                     case "exit" -> running = false;
 
                     case "echo" -> System.out.println(String.join(" ", arguments.subList(1, arguments.size())));
 
                     case "type" -> {
-                        if (arguments.get(1).equals("echo") ||
-                            arguments.get(1).equals("exit") ||
-                            arguments.get(1).equals("type") ||
-                            arguments.get(1).equals("pwd")  ||
-                            arguments.get(1).equals("cd")) {
-                                System.out.println(arguments.get(1) + " is a shell builtin");
-                        } 
-                        else {
+                        if (arguments.get(1).equals("echo")
+                                || arguments.get(1).equals("exit")
+                                || arguments.get(1).equals("type")
+                                || arguments.get(1).equals("pwd")
+                                || arguments.get(1).equals("cd")) {
+                            System.out.println(arguments.get(1) + " is a shell builtin");
+                        } else {
                             String path = findPath(arguments.get(1));
                             if (path != null) {
                                 System.out.println(arguments.get(1) + " is " + path);
@@ -50,13 +49,14 @@ public class Main {
                         if (arguments.get(1).equals("~")) {
                             arguments.set(1, System.getenv("HOME"));
                         } else if (arguments.get(1).startsWith("~/")) {
-                            arguments.set(1, System.getenv("HOME") + arguments.get(1).substring(1));
+                            arguments.set(
+                                    1, System.getenv("HOME") + arguments.get(1).substring(1));
                         }
                         File file = new File(arguments.get(1));
                         if (!file.isAbsolute()) {
                             file = new File(currentDir, arguments.get(1));
                         }
-                        try { 
+                        try {
                             if (file.isDirectory()) {
                                 currentDir = file.getCanonicalPath();
                             } else {
@@ -114,34 +114,27 @@ public class Main {
             if (inSingle) {
                 if (c == '\'') inSingle = false;
                 else cur.append(c);
-            }
-            else if (inDouble) {
+            } else if (inDouble) {
                 if (c == '\"') inDouble = false;
                 else if (c == '\\' && i + 1 < input.length() && "\"\\$`".indexOf(input.charAt(i + 1)) >= 0) {
                     cur.append(input.charAt(++i));
-                }
-                else cur.append(c);
-            }
-            else if (c == '\\') {
+                } else cur.append(c);
+            } else if (c == '\\') {
                 if (i + 1 < input.length()) cur.append(input.charAt(++i));
                 inToken = true;
-            }
-            else if (c == '\'') {
+            } else if (c == '\'') {
                 inSingle = true;
                 inToken = true;
-            }
-            else if (c == '\"') {
+            } else if (c == '\"') {
                 inDouble = true;
                 inToken = true;
-            }
-            else if (Character.isWhitespace(c)) {
+            } else if (Character.isWhitespace(c)) {
                 if (inToken) {
                     args.add(cur.toString());
                     cur.setLength(0);
                     inToken = false;
                 }
-            } 
-            else {
+            } else {
                 cur.append(c);
                 inToken = true;
             }

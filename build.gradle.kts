@@ -1,6 +1,13 @@
 plugins {
     application
     `jvm-test-suite`
+    alias(libs.plugins.spotless)
+}
+
+spotless {
+    java {
+        palantirJavaFormat(libs.versions.palantir.java.format.get())
+    }
 }
 
 java {

@@ -12,7 +12,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 |---|---|---|---|---|---|---|---|
 | M1-01 | Gradle build, package move, unit suite | change | unit | M1 | normal | — | done |
 | M1-02 | `integrationTest` and `e2eTest` suites | new | integration | M1 | normal | M1-01 | done |
-| M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | pending |
+| M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | done |
 | M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | pending |
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | pending |
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | pending |
@@ -150,11 +150,11 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Wire Spotless with palantir-java-format (4-space indent, 120 columns, per STYLE.md) and apply it once.
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned by the M1-01 and M1-02 tests plus a re-run of the baseline smoke transcript after the reformat; all unchanged.
-- [ ] AC1: `./gradlew spotlessCheck` passes for the Java sources of all four source sets.
-- [ ] AC2: `spotlessCheck` fails on a misformatted Java file (tester proves it with a temporary misformatted test file, then removes it).
-- [ ] AC3: the only change to `Main.java` is the `spotlessApply` result (whitespace and line wrapping); a whitespace-insensitive diff shows no token changes.
-- [ ] AC4: `./gradlew spotlessCheck --dry-run` lists no test task.
+- [x] AC0: current behavior pinned by the M1-01 and M1-02 tests plus a re-run of the baseline smoke transcript after the reformat; all unchanged.
+- [x] AC1: `./gradlew spotlessCheck` passes for the Java sources of all four source sets.
+- [x] AC2: `spotlessCheck` fails on a misformatted Java file (tester proves it with a temporary misformatted test file, then removes it).
+- [x] AC3: the only change to `Main.java` is the `spotlessApply` result (whitespace and line wrapping); a whitespace-insensitive diff shows no token changes.
+- [x] AC4: `./gradlew spotlessCheck --dry-run` lists no test task.
 
 **Install requests**
 1. Spotless Gradle plugin `com.diffplug.spotless` + palantir-java-format, latest stable, as version catalog entries (dev tool).
@@ -162,8 +162,8 @@ These apply to every subtask below; individual subtasks only add to them.
 **Notes / assumptions**
 - Gradle Kotlin scripts aren't formatted (that would need ktlint, which isn't approved).
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

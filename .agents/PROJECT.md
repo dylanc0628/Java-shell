@@ -76,6 +76,8 @@ Anything not listed here needs an install request and human approval.
 | JUnit Jupiter (junit-bom, junit-jupiter, junit-platform-launcher) | 5.14.5 | dep (test) | version catalog; resolved from Maven Central | yes (2026-11-29, M1-01) |
 | AssertJ (assertj-core) | 3.27.7 | dep (test) | version catalog; resolved from Maven Central | yes (2026-11-29, M1-01) |
 | ShellCheck | 0.11.0 (dnf) | dev tool | `sudo dnf install ShellCheck` (run by the human) | yes (2026-11-29, M1-01) |
+| Spotless Gradle plugin (`com.diffplug.spotless`) | 8.12.0 | dev tool | version catalog `[plugins]`; resolved from Gradle Plugin Portal | yes (2026-11-30, M1-03) |
+| palantir-java-format | 2.103.0 | dev tool | version catalog `[versions]`, used by Spotless; resolved from Maven Central | yes (2026-11-30, M1-03) |
 
 ## Style
 See `.agents/STYLE.md`.

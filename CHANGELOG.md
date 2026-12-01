@@ -17,10 +17,14 @@ All notable changes to this project are documented here. The format follows
 - `src/test/smoke/baseline-smoke.sh`: behavior pin for the start script (stdout, stderr class, exit code) for the main
   session and the four error cases.
 - `README.md` with build, run, and test instructions, and `CHANGELOG.md`.
+- Spotless 8.12.0 with palantir-java-format 2.103.0 (version catalog). `./gradlew spotlessCheck` (part of `check`)
+  checks the Java sources of all four source sets; `./gradlew spotlessApply` formats them.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
   change to the code.
+- One-time reformat with `spotlessApply`: `src/main/java/shell/Main.java` and
+  `src/integrationTest/java/shell/MainProcessIT.java` now use the palantir layout. Layout only; no token changes.
 
 ### Known issues
 - Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`
