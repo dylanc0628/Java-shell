@@ -78,6 +78,8 @@ Anything not listed here needs an install request and human approval.
 | ShellCheck | 0.11.0 (dnf) | dev tool | `sudo dnf install ShellCheck` (run by the human) | yes (2026-11-29, M1-01) |
 | Spotless Gradle plugin (`com.diffplug.spotless`) | 8.12.0 | dev tool | version catalog `[plugins]`; resolved from Gradle Plugin Portal | yes (2026-11-30, M1-03) |
 | palantir-java-format | 2.103.0 | dev tool | version catalog `[versions]`, used by Spotless; resolved from Maven Central | yes (2026-11-30, M1-03) |
+| Error Prone Gradle plugin (`net.ltgt.errorprone`) | 5.2.0 | dev tool | version catalog `[plugins]`; resolved from Gradle Plugin Portal | yes (2026-11-30, M1-04) |
+| Error Prone core (`com.google.errorprone:error_prone_core`) | 2.53.0 | dev tool | version catalog `[libraries]`, `errorprone` configuration; resolved from Maven Central | yes (2026-11-30, M1-04) |
 
 ## Style
 See `.agents/STYLE.md`.

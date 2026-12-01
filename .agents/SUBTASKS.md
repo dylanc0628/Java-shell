@@ -13,7 +13,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-01 | Gradle build, package move, unit suite | change | unit | M1 | normal | — | done |
 | M1-02 | `integrationTest` and `e2eTest` suites | new | integration | M1 | normal | M1-01 | done |
 | M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | done |
-| M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | pending |
+| M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | done |
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | pending |
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | pending |
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | pending |
@@ -177,10 +177,10 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Run Error Prone and strict javac lint on every compile task. Existing-code findings are suppressed, not fixed (decision 2).
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned, as in M1-03 AC0.
-- [ ] AC1: every `JavaCompile` task (main and the three test source sets) runs Error Prone and uses `-Xlint:all -Werror`; `./gradlew compileJava compileTestJava compileIntegrationTestJava compileE2eTestJava --rerun-tasks` passes, and `--info` shows Error Prone active.
-- [ ] AC2: each finding on the existing code is suppressed with the narrowest `@SuppressWarnings("<CheckName>")` (method or local variable, never the class) and a `// TODO(M3): <reason>` comment; there are no other source edits. Expected: `DefaultCharset` (`new Scanner(System.in)`) and `StringSplitter` (`pathEnv.split`); the developer reports the actual list.
-- [ ] AC3: an Error Prone ERROR fails the build (tester proves it with a temporary test file containing, e.g., `new IllegalStateException();` as a statement (`DeadException`), then removes it).
+- [x] AC0: current behavior pinned, as in M1-03 AC0.
+- [x] AC1: every `JavaCompile` task (main and the three test source sets) runs Error Prone and uses `-Xlint:all -Werror`; `./gradlew compileJava compileTestJava compileIntegrationTestJava compileE2eTestJava --rerun-tasks` passes, and `--info` shows Error Prone active.
+- [x] AC2: each finding on the existing code is suppressed with the narrowest `@SuppressWarnings("<CheckName>")` (method or local variable, never the class) and a `// TODO(M3): <reason>` comment; there are no other source edits. Expected: `DefaultCharset` (`new Scanner(System.in)`) and `StringSplitter` (`pathEnv.split`); the developer reports the actual list.
+- [x] AC3: an Error Prone ERROR fails the build (tester proves it with a temporary test file containing, e.g., `new IllegalStateException();` as a statement (`DeadException`), then removes it).
 
 **Install requests**
 1. Error Prone Gradle plugin `net.ltgt.errorprone` + `com.google.errorprone:error_prone_core`, latest stable that supports JDK 25, as version catalog entries (dev tool).
@@ -188,8 +188,8 @@ These apply to every subtask below; individual subtasks only add to them.
 **Notes / assumptions**
 - If Error Prone needs extra JVM flags on JDK 25, the developer adds them in `build.gradle.kts`; that needs no new install request.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

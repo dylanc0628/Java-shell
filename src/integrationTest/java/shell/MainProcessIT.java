@@ -23,6 +23,8 @@ class MainProcessIT {
 
         Process process = new ProcessBuilder(java, "-cp", classpath, "shell.Main").start();
         CompletableFuture<String> out = drain(process.getInputStream());
+        // stderr is drained but never read: draining keeps the child from blocking on a full pipe.
+        @SuppressWarnings("UnusedVariable")
         CompletableFuture<String> err = drain(process.getErrorStream());
         try {
             try (OutputStream stdin = process.getOutputStream()) {

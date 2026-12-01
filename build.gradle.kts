@@ -2,6 +2,7 @@ plugins {
     application
     `jvm-test-suite`
     alias(libs.plugins.spotless)
+    alias(libs.plugins.errorprone)
 }
 
 spotless {
@@ -21,10 +22,15 @@ repositories {
 }
 
 dependencies {
+    errorprone(libs.errorprone.core)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
     testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 
 application {

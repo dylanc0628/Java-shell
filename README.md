@@ -89,12 +89,38 @@ sources of all four source sets (`main`, `test`, `integrationTest`, `e2eTest`).
 
 Run `./gradlew spotlessApply` before committing. Formatting changes layout only, not tokens.
 
+## Compiler checks
+
+Every Java compile task (`compileJava`, `compileTestJava`, `compileIntegrationTestJava`, `compileE2eTestJava`) runs:
+
+- Error Prone 2.53.0 (Gradle plugin `net.ltgt.errorprone` 5.2.0), which reports likely bugs as compiler findings.
+- javac with `-Xlint:all -Werror`. Every javac lint warning is an error.
+
+A warning from either check fails the compile, so `./gradlew assemble`, `test`, and the other suites fail too. Check
+the build with:
+
+```sh
+./gradlew compileJava compileTestJava compileIntegrationTestJava compileE2eTestJava --rerun-tasks
+```
+
+Suppression convention:
+
+- Fix the finding when the code is yours to change. Suppress only when the finding is wrong for this code or the fix
+  belongs to a later milestone.
+- Put `@SuppressWarnings("<Check>")` on the smallest element that needs it (a local variable or a method, not a class).
+  Use the Error Prone check name (for example `DefaultCharset`) or the javac lint key.
+- Add a `// TODO(M3): <reason>` comment above the annotation. The M3 milestone (the split of `Main`) removes the
+  existing suppressions.
+- Current suppressions: `DefaultCharset` and `StringSplitter` in `shell.Main` (`main`, `findPath`), and `UnusedVariable`
+  on the stderr drain in `MainProcessIT`. The last one is in test code and has a comment explaining why the drain is
+  needed.
+
 ## Project layout
 
 ```
 build.gradle.kts            Gradle build (application plugin, Java 25 toolchain, main class shell.Main)
 settings.gradle.kts         Project name (java-shell)
-gradle/libs.versions.toml   Dependency and plugin versions (JUnit, AssertJ, Spotless, palantir-java-format)
+gradle/libs.versions.toml   Dependency and plugin versions (JUnit, AssertJ, Spotless, palantir-java-format, Error Prone)
 gradlew, gradlew.bat        Gradle wrapper (9.8.0)
 src/main/java/shell/        Application code; entry point shell.Main
 src/test/java/shell/        Unit tests

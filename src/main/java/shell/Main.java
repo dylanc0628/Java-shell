@@ -11,6 +11,8 @@ import java.util.Scanner;
 // TODO: Split Main into separate classes and a command interface
 
 public class Main {
+    // TODO(M3): DefaultCharset: Scanner(System.in) uses the platform charset; pinned behavior
+    @SuppressWarnings("DefaultCharset")
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
@@ -88,6 +90,8 @@ public class Main {
         }
     }
 
+    // TODO(M3): StringSplitter: String.split on PATH; pinned behavior
+    @SuppressWarnings("StringSplitter")
     public static String findPath(String command) {
         String pathEnv = System.getenv("PATH");
         if (pathEnv == null) {
