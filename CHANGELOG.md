@@ -66,6 +66,11 @@ All notable changes to this project are documented here. The format follows
   test). It runs `pwd`, `cd sub`, `pwd`, `cd ..`, `type echo`, `type nosuch`, an unknown command and `exit` through the
   installed start script, and pins the canonical directories, the builtin and not-found lookups (on stdout), and exit
   code 0. Stderr is not asserted. No production code change.
+- Characterization E2E test for an external command with arguments after `cd`
+  (`src/e2eTest/java/shell/ExternalCommandE2ETest.java`, 1 test). It runs `cd sub`, `hello 'a b' c`, `type hello` and
+  `exit` through the installed start script, with a `hello` helper on a temporary `PATH`. It pins quoted arguments as
+  single arguments, the child's real working directory (the canonical `sub` path), and `type` printing the absolute
+  path. The child's `$PWD` is not asserted. No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other

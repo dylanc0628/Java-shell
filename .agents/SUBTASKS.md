@@ -24,7 +24,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | done |
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | done |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | done |
-| M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | pending |
+| M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | done |
 | M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | pending |
 | M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | pending |
 | M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | pending |
@@ -83,6 +83,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-05 | 2026-12-01 | pass | 31/31 | 52/52 | 5/5 | 0.1 | 5.2 | 7.2 | 17.2 |
 | M2-06 | 2026-12-01 | pass | 31/31 | 59/59 | 5/5 | 0.1 | 5.6 | 7.2 | 19.7 |
 | M2-E2 | 2026-12-01 | pass | 31/31 | 59/59 | 6/6 | 0.1 | 5.6 | 7.3 | 18.3 |
+| M2-E3 | 2026-12-01 | pass | 31/31 | 59/59 | 7/7 | 0.1 | 5.6 | 7.3 | 18.2 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -448,12 +449,12 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/e2eTest/java/shell/ExternalCommandE2ETest.java`
 
 **Acceptance criteria**
-- [ ] AC1 (E3): given a helper `hello` on `PATH` that prints its args and `$PWD`, when the session runs `cd sub`, `hello 'a b' c`, `type hello`, `exit`, then the output shows the args `a b` and `c` and the `sub` dir, and `type` prints `hello is <absolute path>`.
+- [x] AC1 (E3): given a helper `hello` on `PATH` that prints its args and `$PWD`, when the session runs `cd sub`, `hello 'a b' c`, `type hello`, `exit`, then the output shows the args `a b` and `c` and the `sub` dir, and `type` prints `hello is <absolute path>`.
 
 **Notes / assumptions**
 - `$PWD` comes from the child's environment, which the shell doesn't update on `cd`. The helper should print `pwd` (the real cwd) to show `sub`; also report what `$PWD` shows.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
