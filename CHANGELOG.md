@@ -39,6 +39,10 @@ All notable changes to this project are documented here. The format follows
 - Subprocess test harness `shell.support.ShellProcess` (`src/integrationTest/java/shell/support/ShellProcess.java`). It
   runs `shell.Main` in a child JVM with a cleared environment, a working directory, stdin written and closed, and a
   hard timeout (the process tree is killed on timeout).
+- Characterization tests for the harness itself (`src/integrationTest/java/shell/HarnessIT.java`, 3 tests). They pin
+  that the child sees exactly the `PATH`, `HOME` and working directory the test set (an absent `HOME` is empty),
+  and that 1 MiB on each of stdout and stderr is captured separately and completely without a hang. No production
+  code change.
 - Characterization tests for the REPL loop (`src/integrationTest/java/shell/ReplIT.java`, 11 tests). They pin prompts,
   `exit` handling, and the harness itself. Four tests tagged `suspected-bug` pin the current crashes on an empty or
   whitespace-only line and on EOF (exit code 1). No production code change.

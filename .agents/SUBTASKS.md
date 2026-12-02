@@ -25,7 +25,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | done |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | done |
 | M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | done |
-| M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | pending |
+| M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | done |
 | M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | pending |
 | M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | pending |
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | pending |
@@ -65,7 +65,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | Milestone | Status (pending / passed / failed) | Unit | Integration | E2E |
 |---|---|---|---|---|
 | M1 | passed | 1/1 | 2/2 | 5/5 |
-| M2 | pending | | | |
+| M2 | passed | 31/31 | 62/62 | 7/7 |
 | M3 | pending | | | |
 | M4 | pending | | | |
 | M5 | pending | | | |
@@ -84,6 +84,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-06 | 2026-12-01 | pass | 31/31 | 59/59 | 5/5 | 0.1 | 5.6 | 7.2 | 19.7 |
 | M2-E2 | 2026-12-01 | pass | 31/31 | 59/59 | 6/6 | 0.1 | 5.6 | 7.3 | 18.3 |
 | M2-E3 | 2026-12-01 | pass | 31/31 | 59/59 | 7/7 | 0.1 | 5.6 | 7.3 | 18.2 |
+| M2-INT | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.3 | 5.9 | 7.4 | 19.6 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -474,7 +475,7 @@ These apply to every subtask below; individual subtasks only add to them.
 - [ ] AC3: no test in `src/integrationTest` or `src/e2eTest` reads `System.getenv("HOME")`, `System.getenv("PATH")` or `user.home` (verified by search).
 - [ ] AC4: every suspected-bug pin carries `@Tag("suspected-bug")`, and `./gradlew test integrationTest` passes.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
