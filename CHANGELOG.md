@@ -51,6 +51,12 @@ All notable changes to this project are documented here. The format follows
   missing directory or a regular file (stdout, dir unchanged), and extra arguments (only the first counts). Three tests
   tagged `suspected-bug` pin `cd` with no argument (`IndexOutOfBoundsException`), `cd ~` with `HOME` unset
   (`NullPointerException`), and `cd ~/x` with `HOME` unset (the literal path `null/x`). No production code change.
+- Characterization tests for PATH lookup (`src/integrationTest/java/shell/PathLookupIT.java`, 13 tests). They pin the
+  first match across `PATH` directories for `type` and execution, skipping of non-executable files and directories,
+  `not found` with `PATH` unset or empty, and empty `PATH` entries not searching the working directory. Three tests
+  tagged `suspected-bug` pin slash names (`./hello`, `/bin/sh`) being joined to each `PATH` directory. Running a slash
+  name that resolves to the real `/bin/sh` is not pinned, because its output is non-deterministic (shared stdin). No
+  production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
@@ -69,3 +75,5 @@ All notable changes to this project are documented here. The format follows
   script; scheduled for fixing in M4.
 - `cd ~` with `HOME` unset throws an uncaught `NullPointerException` (exit code 1), and `cd ~/x` with `HOME` unset
   reports the path `null/x`. Pinned by `CdIT`; scheduled for fixing in M4-05.
+- Command names containing `/` are joined to each `PATH` directory: `./hello` and `/bin/sh` report `not found` unless
+  `<PATH dir>/<name>` exists. Pinned by `PathLookupIT` (tag `suspected-bug`); scheduled for fixing in M4-06.

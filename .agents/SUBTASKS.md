@@ -21,7 +21,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | done |
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | done |
 | M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | done |
-| M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | pending |
+| M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | done |
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | pending |
 | M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | pending |
@@ -80,6 +80,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-02 | 2026-12-01 | pass | 31/31 | 13/13 | 5/5 | 0.1 | 3.5 | 7.2 | 15.9 |
 | M2-03 | 2026-12-01 | pass | 31/31 | 24/24 | 5/5 | 0.1 | 4.0 | 7.2 | 16.0 |
 | M2-04 | 2026-12-01 | pass | 31/31 | 39/39 | 5/5 | 0.1 | 4.7 | 7.2 | 16.8 |
+| M2-05 | 2026-12-01 | pass | 31/31 | 52/52 | 5/5 | 0.1 | 5.2 | 7.2 | 17.2 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -387,7 +388,7 @@ These apply to every subtask below; individual subtasks only add to them.
 - [ ] AC4: empty `PATH` entries (leading `:`, `a::b`, trailing `:`) don't find an executable in the shell's working dir. From the code, `new File("", cmd)` resolves against `/`, not the cwd as PLAN.md assumed. Pin what is observed.
 - [ ] AC5: names with `/` are joined to each `PATH` dir: `type ./hello` with `hello` only in the cwd → `./hello: not found`; `type /bin/sh` → `/bin/sh: not found` unless `<PATH dir>/bin/sh` exists; `/bin/sh -c true` → `/bin/sh: command not found`. Pin as `characterization: suspected bug`; fixed in M4-06 (decision 9).
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
