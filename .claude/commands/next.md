@@ -10,4 +10,4 @@ Follow CLAUDE.md Phase 2 for this subtask, at its `Type` level:
 characterize (change/backfill only) → red → green (3-attempt cap) → repeat until all acceptance criteria are met → refactor → verify → analyze → audit (Risk: high only; otherwise skip) → stop at the approval gate with a summary.
 
 Relay between agents automatically. Only stop for: approval, a blocked subtask (3 failed attempts), or a disagreement between agents that needs me.
-After I approve, run `documentor` and mark the subtask done. If that completes its milestone, run the milestone gate.
+After I approve, run `documentor`, then the `tester` regression step (full suite, all levels, timed; log it in the `Regression runs` table in SUBTASKS.md), and mark the subtask done. Tell me the regression result and total test time. If that completes its milestone, run the milestone gate.

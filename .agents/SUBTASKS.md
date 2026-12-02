@@ -17,7 +17,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | done |
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | done |
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | done |
-| M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | pending |
+| M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | done |
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | pending |
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | pending |
@@ -70,6 +70,13 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M4 | pending | | | |
 | M5 | pending | | | |
 | M6 | pending | | | |
+
+## Regression runs
+Full suite (all levels, cache bypassed) at the end of every subtask. Durations in seconds.
+
+| Subtask | Date | Result | Unit | Integration | E2E | Unit (s) | Integration (s) | E2E (s) | Total wall clock (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| M2-01 | 2026-12-01 | pass | 31/31 | 2/2 | 5/5 | 0.1 | 0.1 | 7.2 | 12.2 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -274,18 +281,18 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Table-driven (`@ParameterizedTest`) pins of `shell.Main.tokenize`. M3-01 moves the cases to `TokenizerTest`; M5-01 migrates them to tokens.
 
 **Acceptance criteria**
-- [ ] AC1: whitespace: `echo hello   world` → `[echo, hello, world]`; leading/trailing spaces and tabs are ignored; `""` → `[]`; `"   "` → `[]`.
-- [ ] AC2: single quotes keep everything literally: `'a  b'` → `[a  b]`, `'a\b'` → `[a\b]`, `'a"b'` → `[a"b]`.
-- [ ] AC3: double quotes keep spaces; `\"`, `\\`, `\$`, `` \` `` drop the backslash; any other `\x` keeps both characters (`"a\nb"` → `[a\nb]`); `'` is literal inside.
-- [ ] AC4: a backslash outside quotes escapes the next character, including space and quotes (`a\ b` → `[a b]`, `\'` → `[']`); a trailing lone backslash adds nothing but still makes a token (`a\` → `[a]`, `\` → `[""]`).
-- [ ] AC5: adjacent parts join into one word (`'a'"b"c` → `[abc]`, `a' 'b` → `[a b]`); empty quotes make an empty word (`echo ''` → `[echo, ""]`, `""` → `[""]`).
-- [ ] AC6: unterminated quotes are accepted silently: `'abc` → `[abc]`, `echo "a b` → `[echo, a b]`.
-- [ ] AC7: operator characters are ordinary word characters today: `echo a>f` → `[echo, a>f]`, `a | b` → `[a, |, b]`, `a|b` → `[a|b]`, `2>` → `[2>]`.
+- [x] AC1: whitespace: `echo hello   world` → `[echo, hello, world]`; leading/trailing spaces and tabs are ignored; `""` → `[]`; `"   "` → `[]`.
+- [x] AC2: single quotes keep everything literally: `'a  b'` → `[a  b]`, `'a\b'` → `[a\b]`, `'a"b'` → `[a"b]`.
+- [x] AC3: double quotes keep spaces; `\"`, `\\`, `\$`, `` \` `` drop the backslash; any other `\x` keeps both characters (`"a\nb"` → `[a\nb]`); `'` is literal inside.
+- [x] AC4: a backslash outside quotes escapes the next character, including space and quotes (`a\ b` → `[a b]`, `\'` → `[']`); a trailing lone backslash adds nothing but still makes a token (`a\` → `[a]`, `\` → `[""]`).
+- [x] AC5: adjacent parts join into one word (`'a'"b"c` → `[abc]`, `a' 'b` → `[a b]`); empty quotes make an empty word (`echo ''` → `[echo, ""]`, `""` → `[""]`).
+- [x] AC6: unterminated quotes are accepted silently: `'abc` → `[abc]`, `echo "a b` → `[echo, a b]`.
+- [x] AC7: operator characters are ordinary word characters today: `echo a>f` → `[echo, a>f]`, `a | b` → `[a, |, b]`, `a|b` → `[a|b]`, `2>` → `[2>]`.
 
 **Notes / assumptions**
 - Expected values come from reading the code. If a run disagrees, the observed behavior is pinned and the difference reported.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---

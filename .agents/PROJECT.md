@@ -51,7 +51,7 @@ Remaining work, approved in discovery:
 |---|---|---|---|---|---|
 | Unit | yes | JUnit 5 + AssertJ | `src/test/java/` | `./gradlew test` | per change |
 | Integration | yes | JUnit 5 + AssertJ (`@TempDir`, real processes and files) | `src/integrationTest/java/` | `./gradlew integrationTest` | per change |
-| E2E | yes | JUnit 5 + AssertJ; `installDist`, then drive `build/install/java-shell/bin/java-shell` with `ProcessBuilder` (stdin in, stdout/stderr/exit code checked) | `src/e2eTest/java/` | `./gradlew e2eTest` | milestone gate + wrap-up |
+| E2E | yes | JUnit 5 + AssertJ; `installDist`, then drive `build/install/java-shell/bin/java-shell` with `ProcessBuilder` (stdin in, stdout/stderr/exit code checked) | `src/e2eTest/java/` | `./gradlew e2eTest` | end of every subtask (regression) + milestone gate + wrap-up |
 
 Suites are defined with the `jvm-test-suite` plugin, and `check` depends on all three.
 
@@ -91,7 +91,7 @@ Valid once the Gradle subtask is done:
 - Build, no tests (developer): `./gradlew assemble testClasses integrationTestClasses e2eTestClasses`
 - Smoke run (developer): `./gradlew installDist && printf 'echo hi\nexit\n' | build/install/java-shell/bin/java-shell`
 - Test (per-change levels): `./gradlew test integrationTest`
-- Test (all levels): `./gradlew test integrationTest e2eTest --rerun-tasks`
+- Test (all levels): `./gradlew test integrationTest e2eTest --rerun-tasks` (also the regression run at the end of every subtask, timed by the tester)
 - Lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava` (Error Prone and `-Xlint:all -Werror` run in `compileJava`)
 - Docs: `./gradlew javadoc`
 

@@ -13,6 +13,16 @@
 <cmd>  →  <result, trimmed>
 ```
 
+## Test timing (tester: regression / gate / baseline)
+| Level | Passed | Failed | Skipped | Duration (s) |
+|---|---|---|---|---|
+| Unit | | | | |
+| Integration | | | | |
+| E2E | | | | |
+| **Total (wall clock)** | | | | |
+
+Slowest classes:
+
 ## Findings / diagnosis
 -
 

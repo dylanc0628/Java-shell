@@ -16,6 +16,12 @@ Status also includes `characterize` (before `red`) for change/backfill subtasks.
 |---|---|---|---|---|
 | M1 | pending | | | |
 
+
+## Regression runs
+Full suite (all levels, cache bypassed) at the end of every subtask. Durations in seconds.
+
+| Subtask | Date | Result | Unit | Integration | E2E | Unit (s) | Integration (s) | E2E (s) | Total wall clock (s) |
+|---|---|---|---|---|---|---|---|---|---|
 ---
 
 ## T01: <title>

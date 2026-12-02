@@ -33,6 +33,10 @@ All notable changes to this project are documented here. The format follows
   killing the process, with a bounded wait) if the shell does not exit within the timeout. Large stdin cannot block
   the caller.
 
+- Characterization tests for `shell.Main.tokenize` (`src/test/java/shell/MainTokenizeTest.java`, 7 parameterized
+  methods, 30 cases). They pin the current behavior, including the accepted-silently cases (unterminated quotes,
+  operator characters as ordinary words). No production code change.
+
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
   change to the code.

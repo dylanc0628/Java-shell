@@ -40,9 +40,15 @@ Pin what the existing code does **now**, before anyone changes it.
 2. All pass: report pass counts and which criteria are now covered. State whether **all** acceptance criteria are met.
 3. Any fail: go to debug.
 
+## Step: regression (end of every subtask, after document)
+1. Run the **full** suite, all levels with E2E included and the cache bypassed: the "Test (all levels)" command in `PROJECT.md`. Do it as one command, timed: `start=$(date +%s.%N); <cmd>; end=$(date +%s.%N)`. The total is wall-clock time, including Gradle configuration and `installDist`.
+2. Per-level duration: sum the `time` attribute of the `<testsuite>` elements in `build/test-results/<suite>/*.xml` (`test`, `integrationTest`, `e2eTest`).
+3. Report pass/fail/skipped counts per level, the duration of each level, and the total wall-clock time in seconds (1 decimal place). Also report the 3 slowest test classes.
+4. All pass: report `PASS`. Any fail, **including tests outside this subtask's scope**: report `FAIL` and go to debug.
+
 ## Step: gate (milestone gate / wrap-up)
 1. Run **all** levels, E2E included. For wrap-up, start from a clean build directory.
-2. Report pass/fail counts per level and the duration of each.
+2. Report pass/fail counts per level, the duration of each, and the total wall-clock time (measured as in `Step: regression`).
 3. Any fail: go to debug.
 
 ## Step: debug

@@ -80,9 +80,10 @@ Write the answers to `.agents/PROJECT.md` (template: `.claude/templates/PROJECT.
 Process subtasks one at a time, in dependency order. Update the subtask's `Status` in `SUBTASKS.md` at each step.
 
 ```
-RED/GREEN ─► REFACTOR ─► ANALYZE ─► AUDIT* ─► 🛑 APPROVE ─► DOCUMENT ─► done
-   ▲  │          │          │          │          │
-   └──┘          └──────────┴──────────┴──────────┘ findings/rejection → developer → tester
+RED/GREEN ─► REFACTOR ─► ANALYZE ─► AUDIT* ─► 🛑 APPROVE ─► DOCUMENT ─► REGRESSION ─► done
+   ▲  │          │          │          │          │                         │
+   └──┘          └──────────┴──────────┴──────────┘                         │ fail → debug → developer → tester
+                 findings/rejection → developer → tester
 * Risk: high only
 ```
 
@@ -98,16 +99,19 @@ RED/GREEN ─► REFACTOR ─► ANALYZE ─► AUDIT* ─► 🛑 APPROVE ─�
 6. 🛑 **Approve:** give the human a summary (files changed, tests added, analyzer result, auditor result if audited, simplicity notes, open notes). On rejection, route it:
    - implementation problem → `developer` with the human's notes, re-enter at step 2
    - spec problem → `planner` revises the subtask, 🛑 re-approve, restart the subtask at step 1
-7. **Document** `documentor`: docs for this subtask. Mark it `done`.
+7. **Document** `documentor`: docs for this subtask.
+8. **Regression** `tester` (`Step: regression`): run the **full** test suite (all levels, E2E included, cache bypassed; the "Test (all levels)" command in `PROJECT.md`) and time it. Add a row to the `Regression runs` table in `SUBTASKS.md`: subtask, result, pass counts per level, the duration of each level, and the total wall-clock time. Then mark the subtask `done` and tell the human the result and total time.
+   - Fail → `tester` debugs → `developer` fixes → `tester` re-runs (3-attempt cap, then 🛑 human). This includes failures in tests outside this subtask's scope: they are regressions.
+   - If the total time rises sharply (e.g. > 25% over the previous row), mention it to the human.
 
 Fix loops in steps 4–5 share the 3-attempt cap per finding.
 
 ## Milestone gate
 
 When every subtask in a milestone is `done` (its integration subtask included):
-1. `tester` runs **all** test levels, E2E included, with `Step: gate`.
+1. `tester` runs **all** test levels, E2E included, with `Step: gate`, and reports the duration of each level plus the total wall-clock time. (This is a separate run, even though the last subtask's regression run used the same command.)
 2. Failures go through the normal debug → developer → tester loop (3-attempt cap, then 🛑 human).
-3. When it passes, mark the milestone `passed` in the `SUBTASKS.md` index and give the human a short gate report (test counts per level). Then continue to the next milestone.
+3. When it passes, mark the milestone `passed` in the `SUBTASKS.md` index and give the human a short gate report (test counts and durations per level, total time). Then continue to the next milestone.
 
 ## Install requests (tools and dependencies)
 
@@ -144,7 +148,7 @@ Apply these overrides exactly. Don't change any other model or effort unless the
 
 ```
 Subtask: <ID> <title>
-Step: <red | green | fix | refactor | analyze | audit | document | gate | baseline | characterize>
+Step: <red | green | fix | refactor | analyze | audit | document | regression | gate | baseline | characterize>
 Level: <unit | integration | e2e>
 Kind: <new | change | backfill>
 Attempt: <n>/3            (green/fix only)
