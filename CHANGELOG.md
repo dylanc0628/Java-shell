@@ -62,6 +62,10 @@ All notable changes to this project are documented here. The format follows
   passed through between prompts, inherited environment, ignored non-zero exit codes, `not found` for unknown commands,
   and `failed to execute` for a bad interpreter (the shell continues in both error cases). The child's stdin is not
   pinned (shared with the shell's read-ahead buffer). No production code change.
+- Characterization E2E test for a navigation and lookup session (`src/e2eTest/java/shell/NavigationE2ETest.java`, 1
+  test). It runs `pwd`, `cd sub`, `pwd`, `cd ..`, `type echo`, `type nosuch`, an unknown command and `exit` through the
+  installed start script, and pins the canonical directories, the builtin and not-found lookups (on stdout), and exit
+  code 0. Stderr is not asserted. No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
