@@ -1,5 +1,6 @@
 plugins {
     application
+    checkstyle
     `jvm-test-suite`
     alias(libs.plugins.spotless)
     alias(libs.plugins.errorprone)
@@ -9,6 +10,11 @@ spotless {
     java {
         palantirJavaFormat(libs.versions.palantir.java.format.get())
     }
+}
+
+checkstyle {
+    toolVersion = libs.versions.checkstyle.get()
+    maxWarnings = 0
 }
 
 java {

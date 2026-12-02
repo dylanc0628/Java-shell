@@ -108,19 +108,44 @@ Suppression convention:
 - Fix the finding when the code is yours to change. Suppress only when the finding is wrong for this code or the fix
   belongs to a later milestone.
 - Put `@SuppressWarnings("<Check>")` on the smallest element that needs it (a local variable or a method, not a class).
-  Use the Error Prone check name (for example `DefaultCharset`) or the javac lint key.
+  Use the Error Prone check name (for example `DefaultCharset`) or the javac lint key. For Checkstyle, use the
+  `checkstyle:` prefix and the check name (for example `@SuppressWarnings("checkstyle:NeedBraces")`).
 - Add a `// TODO(M3): <reason>` comment above the annotation. The M3 milestone (the split of `Main`) removes the
   existing suppressions.
 - Current suppressions: `DefaultCharset` and `StringSplitter` in `shell.Main` (`main`, `findPath`), and `UnusedVariable`
   on the stderr drain in `MainProcessIT`. The last one is in test code and has a comment explaining why the drain is
-  needed.
+  needed. Checkstyle `NeedBraces` and `MultipleVariableDeclarations` on `shell.Main.tokenize`.
+
+## Lint (Checkstyle)
+
+Checkstyle 14.5.0 checks naming, imports, and braces/declarations for all four source sets. Its rules are in
+`config/checkstyle/checkstyle.xml`. Layout (indent, line length, whitespace) is not checked here; Spotless and
+palantir-java-format own it. Any violation fails the build (`maxWarnings = 0`).
+
+| Command | What it does |
+|---|---|
+| `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest` | Runs Checkstyle on each source set. Part of `./gradlew check` |
+
+Rules enforced:
+
+- One top-level type per file; no star imports; braces on every `if`/`else`/loop body; one variable per declaration.
+- Naming: packages lowercase, types, methods, locals, parameters, lambda and catch parameters, record components,
+  members, type parameters, constants (UPPER_SNAKE), and static variables. Enum constants are not checked yet.
+- Method names: production methods must be plain camelCase. Test methods may use underscores between segments, in the
+  `method_condition_result` form from `.agents/STYLE.md`. The rule is path-scoped: the strict form applies under
+  `src/main/` only, and the underscore form applies under the test source sets only.
+
+Suppressions: the same `@SuppressWarnings` convention as above, with the `checkstyle:` prefix. The only Checkstyle
+suppression is on `Main.tokenize`, which has unbraced `if` bodies and a multi-variable declaration. That method is
+scheduled for the M3 split.
 
 ## Project layout
 
 ```
 build.gradle.kts            Gradle build (application plugin, Java 25 toolchain, main class shell.Main)
 settings.gradle.kts         Project name (java-shell)
-gradle/libs.versions.toml   Dependency and plugin versions (JUnit, AssertJ, Spotless, palantir-java-format, Error Prone)
+gradle/libs.versions.toml   Dependency and plugin versions (JUnit, AssertJ, Spotless, palantir-java-format, Error Prone, Checkstyle)
+config/checkstyle/          Checkstyle rules (checkstyle.xml)
 gradlew, gradlew.bat        Gradle wrapper (9.8.0)
 src/main/java/shell/        Application code; entry point shell.Main
 src/test/java/shell/        Unit tests

@@ -21,6 +21,11 @@ All notable changes to this project are documented here. The format follows
   checks the Java sources of all four source sets; `./gradlew spotlessApply` formats them.
 - Error Prone 2.53.0 (Gradle plugin `net.ltgt.errorprone` 5.2.0) on every Java compile task.
 - javac `-Xlint:all -Werror` on every Java compile task: lint warnings fail the build.
+- Checkstyle 14.5.0 (Gradle `checkstyle` plugin, `maxWarnings = 0`) on all four source sets (`checkstyleMain`,
+  `checkstyleTest`, `checkstyleIntegrationTest`, `checkstyleE2eTest`), part of `./gradlew check`. Rules in
+  `config/checkstyle/checkstyle.xml`: one top-level type per file, no star imports, braces required, one variable per
+  declaration, and naming. Test method names may use underscores (`method_condition_result`); production methods must
+  be camelCase.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
@@ -30,6 +35,8 @@ All notable changes to this project are documented here. The format follows
 - Error Prone and `-Xlint:all -Werror` findings in existing code are suppressed, not fixed: `@SuppressWarnings` with a
   `TODO(M3)` comment on `Main.main` (`DefaultCharset`) and `Main.findPath` (`StringSplitter`), and on the stderr drain
   in `MainProcessIT` (`UnusedVariable`). No behavior change.
+- Checkstyle findings in `Main.tokenize` (`NeedBraces`, `MultipleVariableDeclarations`) are suppressed with
+  `@SuppressWarnings("checkstyle:...")` and a `TODO(M3)` comment. No behavior change.
 
 ### Known issues
 - Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`

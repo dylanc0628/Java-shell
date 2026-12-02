@@ -80,6 +80,7 @@ Anything not listed here needs an install request and human approval.
 | palantir-java-format | 2.103.0 | dev tool | version catalog `[versions]`, used by Spotless; resolved from Maven Central | yes (2026-11-30, M1-03) |
 | Error Prone Gradle plugin (`net.ltgt.errorprone`) | 5.2.0 | dev tool | version catalog `[plugins]`; resolved from Gradle Plugin Portal | yes (2026-11-30, M1-04) |
 | Error Prone core (`com.google.errorprone:error_prone_core`) | 2.53.0 | dev tool | version catalog `[libraries]`, `errorprone` configuration; resolved from Maven Central | yes (2026-11-30, M1-04) |
+| Checkstyle (`com.puppycrawl.tools:checkstyle`) | 14.5.0 | dev tool | version catalog `[versions]`, core Gradle `checkstyle` plugin `toolVersion`; resolved from Maven Central | yes (2026-12-01, M1-05) |
 
 ## Style
 See `.agents/STYLE.md`.
@@ -91,7 +92,7 @@ Valid once the Gradle subtask is done:
 - Smoke run (developer): `./gradlew installDist && printf 'echo hi\nexit\n' | build/install/java-shell/bin/java-shell`
 - Test (per-change levels): `./gradlew test integrationTest`
 - Test (all levels): `./gradlew test integrationTest e2eTest --rerun-tasks`
-- Lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest compileJava` (Error Prone and `-Xlint:all -Werror` run in `compileJava`)
+- Lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava` (Error Prone and `-Xlint:all -Werror` run in `compileJava`)
 - Docs: `./gradlew javadoc`
 
 Before Gradle exists (baseline only):

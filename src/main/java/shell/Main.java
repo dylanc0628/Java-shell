@@ -107,6 +107,8 @@ public class Main {
         return null;
     }
 
+    // TODO(M3): braces and one declaration per statement land when tokenize moves into Tokenizer
+    @SuppressWarnings({"checkstyle:NeedBraces", "checkstyle:MultipleVariableDeclarations"})
     public static List<String> tokenize(String input) {
         List<String> args = new ArrayList<>();
         StringBuilder cur = new StringBuilder();

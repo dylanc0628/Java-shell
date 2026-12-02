@@ -14,7 +14,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-02 | `integrationTest` and `e2eTest` suites | new | integration | M1 | normal | M1-01 | done |
 | M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | done |
 | M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | done |
-| M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | pending |
+| M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | done |
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | pending |
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | pending |
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | pending |
@@ -203,11 +203,11 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Add Checkstyle with a config that matches STYLE.md and doesn't conflict with palantir formatting.
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned, as in M1-03 AC0.
-- [ ] AC1: `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest` passes with 0 violations, and any violation fails the task (`maxWarnings = 0`, failures not ignored).
-- [ ] AC2: `config/checkstyle/checkstyle.xml` checks the STYLE.md naming table, no wildcard imports, `NeedBraces`, one top-level type per file and `MultipleVariableDeclarations`. It has no indentation, line-length or whitespace rule that fights palantir (proof: files fresh from `spotlessApply` pass Checkstyle).
-- [ ] AC3: existing-code findings are suppressed narrowly (`@SuppressWarnings("checkstyle:<Check>")` via `SuppressWarningsHolder` + `SuppressWarningsFilter`), each with a `// TODO(M3): <reason>` comment. Expected: `NeedBraces` and `MultipleVariableDeclarations` in `tokenize`.
-- [ ] AC4: a violation fails the build (tester proves it with a temporary test file using a wildcard import, then removes it).
+- [x] AC0: current behavior pinned, as in M1-03 AC0.
+- [x] AC1: `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest` passes with 0 violations, and any violation fails the task (`maxWarnings = 0`, failures not ignored).
+- [x] AC2: `config/checkstyle/checkstyle.xml` checks the STYLE.md naming table, no wildcard imports, `NeedBraces`, one top-level type per file and `MultipleVariableDeclarations`. It has no indentation, line-length or whitespace rule that fights palantir (proof: files fresh from `spotlessApply` pass Checkstyle).
+- [x] AC3: existing-code findings are suppressed narrowly (`@SuppressWarnings("checkstyle:<Check>")` via `SuppressWarningsHolder` + `SuppressWarningsFilter`), each with a `// TODO(M3): <reason>` comment. Expected: `NeedBraces` and `MultipleVariableDeclarations` in `tokenize`.
+- [x] AC4: a violation fails the build (tester proves it with a temporary test file using a wildcard import, then removes it).
 
 **Install requests**
 1. Checkstyle tool version `com.puppycrawl.tools:checkstyle`, latest stable, as a version catalog entry (dev tool; the Gradle `checkstyle` plugin is core).
@@ -215,8 +215,8 @@ These apply to every subtask below; individual subtasks only add to them.
 **Notes / assumptions**
 - PROJECT.md's lint command lists only `checkstyleMain checkstyleTest`. The orchestrator may want to add `checkstyleIntegrationTest checkstyleE2eTest` there.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
