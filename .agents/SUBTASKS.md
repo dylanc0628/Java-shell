@@ -25,8 +25,9 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | done |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | done |
 | M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | done |
+| M3-01 | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.1 | 5.9 | 7.4 | 19.3 |
 | M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | done |
-| M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | pending |
+| M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | done |
 | M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | pending |
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | pending |
 | M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | pending |
@@ -85,6 +86,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-E2 | 2026-12-01 | pass | 31/31 | 59/59 | 6/6 | 0.1 | 5.6 | 7.3 | 18.3 |
 | M2-E3 | 2026-12-01 | pass | 31/31 | 59/59 | 7/7 | 0.1 | 5.6 | 7.3 | 18.2 |
 | M2-INT | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.3 | 5.9 | 7.4 | 19.6 |
+| M3-01 | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.1 | 5.9 | 7.4 | 19.3 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -489,13 +491,13 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/parse/Tokenizer.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/parse/TokenizerTest.java` (cases from `MainTokenizeTest` and `MainTokenizeSmokeTest`)
 
 **Acceptance criteria**
-- [ ] AC0: current behavior of `Main.tokenize` pinned by M2-01 (passes before the change).
-- [ ] AC1: `Tokenizer.tokenize(String)` returns the same `List<String>` for every M2-01 case; the cases move to `TokenizerTest` with none dropped.
-- [ ] AC2: `Main` has no tokenizing code left and calls `Tokenizer`; every M2 integration test passes unchanged.
-- [ ] AC3: the M1 `NeedBraces`/`MultipleVariableDeclarations` suppressions in the tokenizer are gone (braces everywhere, one declaration per line) and Checkstyle passes.
+- [x] AC0: current behavior of `Main.tokenize` pinned by M2-01 (passes before the change).
+- [x] AC1: `Tokenizer.tokenize(String)` returns the same `List<String>` for every M2-01 case; the cases move to `TokenizerTest` with none dropped.
+- [x] AC2: `Main` has no tokenizing code left and calls `Tokenizer`; every M2 integration test passes unchanged.
+- [x] AC3: the M1 `NeedBraces`/`MultipleVariableDeclarations` suppressions in the tokenizer are gone (braces everywhere, one declaration per line) and Checkstyle passes.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

@@ -79,6 +79,12 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
   change to the code.
+- Tokenizer extracted from `shell.Main` into `shell.parse.Tokenizer.tokenize(String)`, with Javadoc and a
+  `shell.parse` `package-info.java`. `Main` calls the new class; the `Main.tokenize` delegate is removed. Behavior is
+  unchanged.
+- The tokenizer characterization tests moved from `MainTokenizeTest` and `MainTokenizeSmokeTest` to
+  `src/test/java/shell/parse/TokenizerTest.java`, which now targets `Tokenizer.tokenize`. The expected values are
+  unchanged.
 - One-time reformat with `spotlessApply`: `src/main/java/shell/Main.java` and
   `src/integrationTest/java/shell/MainProcessIT.java` now use the palantir layout. Layout only; no token changes.
 - Error Prone and `-Xlint:all -Werror` findings in existing code are suppressed, not fixed: `@SuppressWarnings` with a

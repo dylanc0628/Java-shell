@@ -2,9 +2,9 @@ package shell;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import shell.parse.Tokenizer;
 
 // TODO: Redirection next
 // TODO: Add testing
@@ -21,7 +21,7 @@ public class Main {
             while (running) {
                 System.out.print("$ ");
 
-                List<String> arguments = tokenize(scanner.nextLine());
+                List<String> arguments = Tokenizer.tokenize(scanner.nextLine());
                 // System.err.println(arguments);
 
                 switch (arguments.get(0)) {
@@ -105,47 +105,5 @@ public class Main {
             }
         }
         return null;
-    }
-
-    // TODO(M3): braces and one declaration per statement land when tokenize moves into Tokenizer
-    @SuppressWarnings({"checkstyle:NeedBraces", "checkstyle:MultipleVariableDeclarations"})
-    public static List<String> tokenize(String input) {
-        List<String> args = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean inToken = false, inSingle = false, inDouble = false;
-
-        for (int i = 0; i < input.length(); i++) {
-            char c = input.charAt(i);
-
-            if (inSingle) {
-                if (c == '\'') inSingle = false;
-                else cur.append(c);
-            } else if (inDouble) {
-                if (c == '\"') inDouble = false;
-                else if (c == '\\' && i + 1 < input.length() && "\"\\$`".indexOf(input.charAt(i + 1)) >= 0) {
-                    cur.append(input.charAt(++i));
-                } else cur.append(c);
-            } else if (c == '\\') {
-                if (i + 1 < input.length()) cur.append(input.charAt(++i));
-                inToken = true;
-            } else if (c == '\'') {
-                inSingle = true;
-                inToken = true;
-            } else if (c == '\"') {
-                inDouble = true;
-                inToken = true;
-            } else if (Character.isWhitespace(c)) {
-                if (inToken) {
-                    args.add(cur.toString());
-                    cur.setLength(0);
-                    inToken = false;
-                }
-            } else {
-                cur.append(c);
-                inToken = true;
-            }
-        }
-        if (inToken) args.add(cur.toString());
-        return args;
     }
 }

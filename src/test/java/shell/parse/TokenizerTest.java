@@ -1,29 +1,30 @@
-package shell;
+package shell.parse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Characterization tests that pin the current behavior of {@link Main#tokenize(String)}.
+ * Characterization tests that pin the current behavior of {@link Tokenizer#tokenize(String)}.
  *
  * <p>The expected values describe what the code does today, including the cases where it accepts input silently
- * (unterminated quotes) or treats operators as ordinary characters. They are not a specification. M3-01 moves these
- * cases to {@code TokenizerTest} unchanged, and M5-01 migrates them when the tokenizer starts emitting redirection
+ * (unterminated quotes) or treats operators as ordinary characters. They are not a specification. M3-01 moved these
+ * cases here unchanged, and M5-01 migrates them when the tokenizer starts emitting redirection
  * operators.
  */
-class MainTokenizeTest {
+class TokenizerTest {
 
     private static Arguments row(String input, String... expected) {
         return Arguments.of(input, List.of(expected));
     }
 
     private static void assertTokens(String input, List<String> expected) {
-        assertThat(Main.tokenize(input)).containsExactlyElementsOf(expected);
+        assertThat(Tokenizer.tokenize(input)).containsExactlyElementsOf(expected);
     }
 
     static Stream<Arguments> whitespace() {
@@ -107,5 +108,12 @@ class MainTokenizeTest {
     @MethodSource("operatorCharacters")
     void tokenize_operatorCharactersAreOrdinaryWordCharacters(String input, List<String> expected) {
         assertTokens(input, expected);
+    }
+
+    @Test
+    void tokenize_splitsSimpleCommandIntoWords() {
+        List<String> tokens = Tokenizer.tokenize("echo hi");
+
+        assertThat(tokens).containsExactly("echo", "hi");
     }
 }
