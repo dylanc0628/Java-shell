@@ -42,6 +42,10 @@ All notable changes to this project are documented here. The format follows
 - Characterization tests for the REPL loop (`src/integrationTest/java/shell/ReplIT.java`, 11 tests). They pin prompts,
   `exit` handling, and the harness itself. Four tests tagged `suspected-bug` pin the current crashes on an empty or
   whitespace-only line and on EOF (exit code 1). No production code change.
+- Characterization tests for the `echo`, `type` and `pwd` builtins (`src/integrationTest/java/shell/BuiltinsIT.java`, 11
+  tests). They pin quoting and whitespace handling in `echo`, builtin and PATH lookup in `type` (stdout, empty stderr),
+  and `pwd` ignoring its argument. One test tagged `suspected-bug` pins the `type` with no argument crash
+  (`IndexOutOfBoundsException`, exit code 1). No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other

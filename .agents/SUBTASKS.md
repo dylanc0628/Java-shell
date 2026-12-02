@@ -19,7 +19,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | done |
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | done |
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | done |
-| M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | pending |
+| M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | done |
 | M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | pending |
@@ -78,6 +78,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 |---|---|---|---|---|---|---|---|---|---|
 | M2-01 | 2026-12-01 | pass | 31/31 | 2/2 | 5/5 | 0.1 | 0.1 | 7.2 | 12.2 |
 | M2-02 | 2026-12-01 | pass | 31/31 | 13/13 | 5/5 | 0.1 | 3.5 | 7.2 | 15.9 |
+| M2-03 | 2026-12-01 | pass | 31/31 | 24/24 | 5/5 | 0.1 | 4.0 | 7.2 | 16.0 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -330,15 +331,15 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/integrationTest/java/shell/BuiltinsIT.java`
 
 **Acceptance criteria**
-- [ ] AC1: `echo` → `\n`; `echo hello   world` → `hello world\n`; `echo 'a  b' "c\"d"` → `a  b c"d\n`; `echo a '' b` → `a  b\n`.
-- [ ] AC2: `type echo|exit|type|pwd|cd` → `<name> is a shell builtin` on stdout.
-- [ ] AC3: `type hello` with an executable `hello` in a `PATH` dir → `hello is <absolute path>` on stdout.
-- [ ] AC4: `type nosuch` → `nosuch: not found` on **stdout**, stderr empty.
-- [ ] AC5: only the first argument counts: `type echo extra` → only `echo is a shell builtin`.
-- [ ] AC6 (suspected bug): `type` with no argument → `IndexOutOfBoundsException` on stderr, exit 1.
-- [ ] AC7: the first `pwd` prints the JVM's working dir as given (`user.dir`, not canonicalized); `pwd x` prints the same.
+- [x] AC1: `echo` → `\n`; `echo hello   world` → `hello world\n`; `echo 'a  b' "c\"d"` → `a  b c"d\n`; `echo a '' b` → `a  b\n`.
+- [x] AC2: `type echo|exit|type|pwd|cd` → `<name> is a shell builtin` on stdout.
+- [x] AC3: `type hello` with an executable `hello` in a `PATH` dir → `hello is <absolute path>` on stdout.
+- [x] AC4: `type nosuch` → `nosuch: not found` on **stdout**, stderr empty.
+- [x] AC5: only the first argument counts: `type echo extra` → only `echo is a shell builtin`.
+- [x] AC6 (suspected bug): `type` with no argument → `IndexOutOfBoundsException` on stderr, exit 1.
+- [x] AC7: the first `pwd` prints the JVM's working dir as given (`user.dir`, not canonicalized); `pwd x` prints the same.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
