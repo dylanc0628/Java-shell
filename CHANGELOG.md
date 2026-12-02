@@ -46,6 +46,11 @@ All notable changes to this project are documented here. The format follows
   tests). They pin quoting and whitespace handling in `echo`, builtin and PATH lookup in `type` (stdout, empty stderr),
   and `pwd` ignoring its argument. One test tagged `suspected-bug` pins the `type` with no argument crash
   (`IndexOutOfBoundsException`, exit code 1). No production code change.
+- Characterization tests for the `cd` builtin (`src/integrationTest/java/shell/CdIT.java`, 15 tests). They pin absolute,
+  relative, `.`/`..`, and symlink targets (`pwd` shows the real path), `~` and `~/…` expansion, the error message for a
+  missing directory or a regular file (stdout, dir unchanged), and extra arguments (only the first counts). Three tests
+  tagged `suspected-bug` pin `cd` with no argument (`IndexOutOfBoundsException`), `cd ~` with `HOME` unset
+  (`NullPointerException`), and `cd ~/x` with `HOME` unset (the literal path `null/x`). No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
@@ -62,3 +67,5 @@ All notable changes to this project are documented here. The format follows
 - Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`
   (exit code 1). EOF without `exit` throws an uncaught `NoSuchElementException` (exit code 1). Pinned by the smoke
   script; scheduled for fixing in M4.
+- `cd ~` with `HOME` unset throws an uncaught `NullPointerException` (exit code 1), and `cd ~/x` with `HOME` unset
+  reports the path `null/x`. Pinned by `CdIT`; scheduled for fixing in M4-05.

@@ -20,7 +20,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | done |
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | done |
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | done |
-| M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | pending |
+| M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | done |
 | M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | pending |
@@ -79,6 +79,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-01 | 2026-12-01 | pass | 31/31 | 2/2 | 5/5 | 0.1 | 0.1 | 7.2 | 12.2 |
 | M2-02 | 2026-12-01 | pass | 31/31 | 13/13 | 5/5 | 0.1 | 3.5 | 7.2 | 15.9 |
 | M2-03 | 2026-12-01 | pass | 31/31 | 24/24 | 5/5 | 0.1 | 4.0 | 7.2 | 16.0 |
+| M2-04 | 2026-12-01 | pass | 31/31 | 39/39 | 5/5 | 0.1 | 4.7 | 7.2 | 16.8 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -353,19 +354,19 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/integrationTest/java/shell/CdIT.java`
 
 **Acceptance criteria**
-- [ ] AC1: `cd <absolute dir>` prints nothing; then `pwd` prints its canonical path.
-- [ ] AC2: relative paths resolve against the shell's current dir: `cd sub` → `<start>/sub`; `cd ..` → the canonical parent; `cd sub/../sub/.` → the canonical `sub`.
-- [ ] AC3: symlinks are resolved: `cd link` (link → `real`) then `pwd` prints the path of `real`.
-- [ ] AC4: with `HOME` set: `cd ~` → canonical `HOME`; `cd ~/x` → `HOME/x`; `cd ~x` is a plain relative path (`cd: ~x: No such file or directory` when it doesn't exist).
-- [ ] AC5: a missing dir or a regular file → `cd: <arg>: No such file or directory` on **stdout**, dir unchanged; for `cd ~/nosuch` the message shows the expanded path (`cd: <HOME>/nosuch: …`).
-- [ ] AC6: only the first argument counts: `cd sub other` → `sub`.
-- [ ] AC7 (suspected bug): `cd` with no argument → `IndexOutOfBoundsException`, exit 1.
-- [ ] AC8 (suspected bug): `HOME` unset: `cd ~` → `NullPointerException` stack trace, exit 1; `cd ~/x` → expected from the code: `cd: null/x: No such file or directory` on stdout, no crash. Pin what is observed.
+- [x] AC1: `cd <absolute dir>` prints nothing; then `pwd` prints its canonical path.
+- [x] AC2: relative paths resolve against the shell's current dir: `cd sub` → `<start>/sub`; `cd ..` → the canonical parent; `cd sub/../sub/.` → the canonical `sub`.
+- [x] AC3: symlinks are resolved: `cd link` (link → `real`) then `pwd` prints the path of `real`.
+- [x] AC4: with `HOME` set: `cd ~` → canonical `HOME`; `cd ~/x` → `HOME/x`; `cd ~x` is a plain relative path (`cd: ~x: No such file or directory` when it doesn't exist).
+- [x] AC5: a missing dir or a regular file → `cd: <arg>: No such file or directory` on **stdout**, dir unchanged; for `cd ~/nosuch` the message shows the expanded path (`cd: <HOME>/nosuch: …`).
+- [x] AC6: only the first argument counts: `cd sub other` → `sub`.
+- [x] AC7 (suspected bug): `cd` with no argument → `IndexOutOfBoundsException`, exit 1.
+- [x] AC8 (suspected bug): `HOME` unset: `cd ~` → `NullPointerException` stack trace, exit 1; `cd ~/x` → expected from the code: `cd: null/x: No such file or directory` on stdout, no crash. Pin what is observed.
 
 **Notes / assumptions**
 - The `IOException` branch (`<arg> failed to execute`) can't be triggered reliably and isn't pinned.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
