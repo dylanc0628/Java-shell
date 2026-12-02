@@ -16,7 +16,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | done |
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | done |
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | done |
-| M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | pending |
+| M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | done |
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | pending |
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | pending |
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | pending |
@@ -64,7 +64,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 ## Milestone gates
 | Milestone | Status (pending / passed / failed) | Unit | Integration | E2E |
 |---|---|---|---|---|
-| M1 | pending | | | |
+| M1 | passed | 1/1 | 2/2 | 5/5 |
 | M2 | pending | | | |
 | M3 | pending | | | |
 | M4 | pending | | | |
@@ -251,15 +251,15 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Verify the M1 integration points from PLAN.md: suites isolated, `e2eTest` wired to `installDist`, `check` complete, lint tasks don't run tests.
 
 **Acceptance criteria**
-- [ ] AC1: `./gradlew test integrationTest e2eTest --rerun` passes, and each suite's report holds only its own test classes.
-- [ ] AC2: `./gradlew spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava --dry-run` lists no `test`, `integrationTest` or `e2eTest` task.
-- [ ] AC3: `./gradlew check --dry-run` lists the three test tasks, `spotlessCheck` and the four Checkstyle tasks.
-- [ ] AC4: after `./gradlew clean`, `./gradlew e2eTest` builds the install dir itself and passes.
+- [x] AC1: `./gradlew test integrationTest e2eTest --rerun` passes, and each suite's report holds only its own test classes.
+- [x] AC2: `./gradlew spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava --dry-run` lists no `test`, `integrationTest` or `e2eTest` task.
+- [x] AC3: `./gradlew check --dry-run` lists the three test tasks, `spotlessCheck` and the four Checkstyle tasks.
+- [x] AC4: after `./gradlew clean`, `./gradlew e2eTest` builds the install dir itself and passes.
 
 **Notes / assumptions**
 - Expected `already green`; failures go to the developer as build fixes.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---

@@ -47,13 +47,20 @@ Three suites, all JUnit 5 + AssertJ:
 | `./gradlew test` | unit | `src/test/java/` | Classes in isolation |
 | `./gradlew integrationTest` | integration | `src/integrationTest/java/` | Code with real processes; can reference `shell.Main` |
 | `./gradlew e2eTest` | E2E | `src/e2eTest/java/` | Runs `installDist` first, then the installed start script |
-| `./gradlew check` | all three | | Runs `test`, `integrationTest` and `e2eTest` |
+| `./gradlew check` | all three, plus lint | | Runs `test`, `integrationTest`, `e2eTest`, `spotlessCheck` and the four Checkstyle tasks |
 
 To run every level from a clean state (the milestone gate and wrap-up command):
 
 ```sh
 ./gradlew test integrationTest e2eTest --rerun-tasks
 ```
+
+Use `--rerun-tasks` (or the `clean*` tasks, e.g. `./gradlew cleanTest cleanIntegrationTest cleanE2eTest`). Do not use
+`--rerun` for several suites: it applies only to the last task named, so the earlier suites can report `UP-TO-DATE`.
+
+The suites are isolated. Each suite's Gradle task runs only its own source set's test classes, so each report lists
+only that suite's classes. `e2eTest` depends on `installDist`, so it always runs against a fresh install. The lint and
+compile tasks (`spotlessCheck`, `checkstyle*`, `compile*`) do not run any tests.
 
 Gradle passes two system properties to the test JVMs:
 
@@ -150,7 +157,7 @@ palantir-java-format own it. Any violation fails the build (`maxWarnings = 0`).
 
 | Command | What it does |
 |---|---|
-| `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest` | Runs Checkstyle on each source set. Part of `./gradlew check` |
+| `./gradlew checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest` | Runs Checkstyle on each source set. Part of `./gradlew check`. Does not run tests |
 
 Rules enforced:
 
