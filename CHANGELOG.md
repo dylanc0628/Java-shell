@@ -57,6 +57,11 @@ All notable changes to this project are documented here. The format follows
   tagged `suspected-bug` pin slash names (`./hello`, `/bin/sh`) being joined to each `PATH` directory. Running a slash
   name that resolves to the real `/bin/sh` is not pinned, because its output is non-deterministic (shared stdin). No
   production code change.
+- Characterization tests for running external commands (`src/integrationTest/java/shell/ExternalCommandIT.java`, 7
+  tests). They pin quoted arguments as single arguments, the working directory after `cd`, child stdout and stderr
+  passed through between prompts, inherited environment, ignored non-zero exit codes, `not found` for unknown commands,
+  and `failed to execute` for a bad interpreter (the shell continues in both error cases). The child's stdin is not
+  pinned (shared with the shell's read-ahead buffer). No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other

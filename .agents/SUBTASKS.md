@@ -22,7 +22,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | done |
 | M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | done |
 | M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | done |
-| M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | pending |
+| M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | done |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | pending |
 | M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | pending |
 | M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | pending |
@@ -81,6 +81,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-03 | 2026-12-01 | pass | 31/31 | 24/24 | 5/5 | 0.1 | 4.0 | 7.2 | 16.0 |
 | M2-04 | 2026-12-01 | pass | 31/31 | 39/39 | 5/5 | 0.1 | 4.7 | 7.2 | 16.8 |
 | M2-05 | 2026-12-01 | pass | 31/31 | 52/52 | 5/5 | 0.1 | 5.2 | 7.2 | 17.2 |
+| M2-06 | 2026-12-01 | pass | 31/31 | 59/59 | 5/5 | 0.1 | 5.6 | 7.2 | 19.7 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -402,18 +403,18 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/integrationTest/java/shell/ExternalCommandIT.java`
 
 **Acceptance criteria**
-- [ ] AC1: arguments are passed exactly: `hello 'a b' c` → the helper receives 2 args, `a b` and `c`.
-- [ ] AC2: after `cd sub`, the external command runs in canonical `sub` (the helper prints `pwd`).
-- [ ] AC3: the child's stdout and stderr appear on the shell's stdout and stderr (`inheritIO`), between the prompts: stdout `$ <child out>$ `.
-- [ ] AC4: the child inherits the shell's environment (a variable set by the harness is visible to the helper).
-- [ ] AC5: the exit code is ignored: a helper that runs `exit 7` → the shell continues and exits 0 on `exit`.
-- [ ] AC6: `nosuch` → `nosuch: command not found` on **stdout**.
-- [ ] AC7: an executable with a bad interpreter (`#!/nonexistent/interp`) → `<name>: failed to execute` on **stdout**, and the shell continues.
+- [x] AC1: arguments are passed exactly: `hello 'a b' c` → the helper receives 2 args, `a b` and `c`.
+- [x] AC2: after `cd sub`, the external command runs in canonical `sub` (the helper prints `pwd`).
+- [x] AC3: the child's stdout and stderr appear on the shell's stdout and stderr (`inheritIO`), between the prompts: stdout `$ <child out>$ `.
+- [x] AC4: the child inherits the shell's environment (a variable set by the harness is visible to the helper).
+- [x] AC5: the exit code is ignored: a helper that runs `exit 7` → the shell continues and exits 0 on `exit`.
+- [x] AC6: `nosuch` → `nosuch: command not found` on **stdout**.
+- [x] AC7: an executable with a bad interpreter (`#!/nonexistent/interp`) → `<name>: failed to execute` on **stdout**, and the shell continues.
 
 **Notes / assumptions**
 - The child's stdin behavior isn't pinned (it shares the shell's stdin with `Scanner`'s read-ahead buffer, so the result isn't deterministic).
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
