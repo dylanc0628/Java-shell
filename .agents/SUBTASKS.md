@@ -18,7 +18,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | done |
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | done |
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | done |
-| M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | pending |
+| M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | done |
 | M2-03 | Characterize `echo`, `type`, `pwd` | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-04 | Characterize `cd` | backfill | integration | M2 | normal | M2-02 | pending |
 | M2-05 | Characterize PATH lookup | backfill | integration | M2 | normal | M2-02 | pending |
@@ -77,6 +77,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | Subtask | Date | Result | Unit | Integration | E2E | Unit (s) | Integration (s) | E2E (s) | Total wall clock (s) |
 |---|---|---|---|---|---|---|---|---|---|
 | M2-01 | 2026-12-01 | pass | 31/31 | 2/2 | 5/5 | 0.1 | 0.1 | 7.2 | 12.2 |
+| M2-02 | 2026-12-01 | pass | 31/31 | 13/13 | 5/5 | 0.1 | 3.5 | 7.2 | 15.9 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -307,15 +308,15 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Build the subprocess harness (Shared test conventions, decision 3) and pin the prompt, `exit` and crash behavior of the loop.
 
 **Acceptance criteria**
-- [ ] AC1: `$ ` is written with no newline before each line is read: stdin `exit\n` → stdout `$ `; `echo a\necho b\nexit\n` → `$ a\n$ b\n$ `.
-- [ ] AC2: `exit` ends the shell with code 0 and empty stderr; later lines don't run (`exit\necho no\n` → stdout `$ `); `exit 3` also exits with 0.
-- [ ] AC3 (suspected bug): an empty line → stderr has an `IndexOutOfBoundsException` stack trace, exit code 1, stdout `$ `.
-- [ ] AC4 (suspected bug): a whitespace-only line behaves like AC3.
-- [ ] AC5 (suspected bug): EOF without `exit` (`echo hi\n`, then stdin closed) → stdout `$ hi\n$ `, stderr has `NoSuchElementException`, exit code 1.
-- [ ] AC6: a last line without a trailing newline still runs: `echo hi` then EOF → `hi` is printed before the AC5 crash.
-- [ ] AC7: the harness passes only the env it's given: with `PATH` = an empty temp dir and `HOME` absent, `type ls` prints `ls: not found`; a shell that doesn't exit is killed at the timeout and the test fails.
+- [x] AC1: `$ ` is written with no newline before each line is read: stdin `exit\n` → stdout `$ `; `echo a\necho b\nexit\n` → `$ a\n$ b\n$ `.
+- [x] AC2: `exit` ends the shell with code 0 and empty stderr; later lines don't run (`exit\necho no\n` → stdout `$ `); `exit 3` also exits with 0.
+- [x] AC3 (suspected bug): an empty line → stderr has an `IndexOutOfBoundsException` stack trace, exit code 1, stdout `$ `.
+- [x] AC4 (suspected bug): a whitespace-only line behaves like AC3.
+- [x] AC5 (suspected bug): EOF without `exit` (`echo hi\n`, then stdin closed) → stdout `$ hi\n$ `, stderr has `NoSuchElementException`, exit code 1.
+- [x] AC6: a last line without a trailing newline still runs: `echo hi` then EOF → `hi` is printed before the AC5 crash.
+- [x] AC7: the harness passes only the env it's given: with `PATH` = an empty temp dir and `HOME` absent, `type ls` prints `ls: not found`; a shell that doesn't exit is killed at the timeout and the test fails.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---

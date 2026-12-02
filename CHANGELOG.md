@@ -36,6 +36,12 @@ All notable changes to this project are documented here. The format follows
 - Characterization tests for `shell.Main.tokenize` (`src/test/java/shell/MainTokenizeTest.java`, 7 parameterized
   methods, 30 cases). They pin the current behavior, including the accepted-silently cases (unterminated quotes,
   operator characters as ordinary words). No production code change.
+- Subprocess test harness `shell.support.ShellProcess` (`src/integrationTest/java/shell/support/ShellProcess.java`). It
+  runs `shell.Main` in a child JVM with a cleared environment, a working directory, stdin written and closed, and a
+  hard timeout (the process tree is killed on timeout).
+- Characterization tests for the REPL loop (`src/integrationTest/java/shell/ReplIT.java`, 11 tests). They pin prompts,
+  `exit` handling, and the harness itself. Four tests tagged `suspected-bug` pin the current crashes on an empty or
+  whitespace-only line and on EOF (exit code 1). No production code change.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
