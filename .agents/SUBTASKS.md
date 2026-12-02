@@ -15,7 +15,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M1-03 | Spotless + palantir-java-format | change | unit | M1 | normal | M1-02 | done |
 | M1-04 | Error Prone + `-Xlint:all -Werror` | change | unit | M1 | normal | M1-03 | done |
 | M1-05 | Checkstyle | change | unit | M1 | normal | M1-04 | done |
-| M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | pending |
+| M1-E1 | E2E smoke through the start script (E1) | new | e2e | M1 | normal | M1-02, M1-05 | done |
 | M1-INT | M1 integration: build wiring | new | integration | M1 | normal | M1-01, M1-02, M1-03, M1-04, M1-05, M1-E1 | pending |
 | M2-01 | Characterize tokenizer | backfill | unit | M2 | normal | M1-INT | pending |
 | M2-02 | Subprocess harness + characterize REPL loop | backfill | integration | M2 | normal | M1-INT | pending |
@@ -230,13 +230,13 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** First E2E scenario plus the reusable start-script launcher (see Shared test conventions).
 
 **Acceptance criteria**
-- [ ] AC1 (E1): given the installed shell, when stdin is `echo hi\nexit\n`, then stdout is exactly `$ hi\n$ `, stderr is empty, and the exit code is 0.
-- [ ] AC2: the launcher sets the child env explicitly (`JAVA_HOME`, `PATH`, `HOME` only) and fails with a clear message instead of hanging when the shell doesn't exit within its timeout.
+- [x] AC1 (E1): given the installed shell, when stdin is `echo hi\nexit\n`, then stdout is exactly `$ hi\n$ `, stderr is empty, and the exit code is 0.
+- [x] AC2: the launcher sets the child env explicitly (`JAVA_HOME`, `PATH`, `HOME` only) and fails with a clear message instead of hanging when the shell doesn't exit within its timeout.
 
 **Notes / assumptions**
 - `already green` is expected once M1-02 exists.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---

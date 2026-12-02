@@ -61,6 +61,32 @@ Gradle passes two system properties to the test JVMs:
   `<java.home>/bin/java -cp ${shell.classpath} shell.Main` as a real process.
 - `shell.installDir` (E2E suite): `build/install/java-shell`, which contains `bin/java-shell`.
 
+### E2E tests and the launcher helper
+
+`./gradlew e2eTest` runs `installDist` first, so the tests always exercise the current start script. To run one
+test class:
+
+```sh
+./gradlew e2eTest --tests 'shell.SmokeE2ETest'
+```
+
+E2E tests drive the installed start script through `shell.support.InstalledShell` (`src/e2eTest/java/shell/support/`).
+`InstalledShell.run` starts `${shell.installDir}/bin/java-shell` with these rules:
+
+- The child environment is cleared. Only `JAVA_HOME` (the test JVM's `java.home`), `PATH` (`<helper bin>:/bin:/usr/bin`)
+  and `HOME` (a temp directory) are set.
+- Stdin is written and then closed. Stdout and stderr are read concurrently.
+- The default timeout is 20 seconds. On timeout the process is killed and the test fails with an `AssertionError`
+  whose message contains `did not exit within`. The wait after the kill is bounded too (10 seconds).
+
+```java
+InstalledShell.Result result = InstalledShell.run("echo hi\nexit\n", tempDir);
+// result.stdout() is "$ hi\n$ ", result.stderr() is "", result.exitCode() is 0
+```
+
+Helper scripts (for example a fake `hang` command) go in a `bin` directory under the test's `@TempDir`. The
+`run(stdin, tempDir)` overload creates `bin`, `home` and `work` there and puts `bin` first on `PATH`.
+
 The smoke script below is a separate check and is not part of any suite.
 
 The baseline smoke script drives the installed start script through the same cases as the original `src/Main.java`

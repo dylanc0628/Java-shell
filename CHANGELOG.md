@@ -26,6 +26,12 @@ All notable changes to this project are documented here. The format follows
   `config/checkstyle/checkstyle.xml`: one top-level type per file, no star imports, braces required, one variable per
   declaration, and naming. Test method names may use underscores (`method_condition_result`); production methods must
   be camelCase.
+- E2E smoke test through the start script (`src/e2eTest/java/shell/SmokeE2ETest.java`): `echo hi` then `exit` gives
+  stdout `$ hi\n$ `, empty stderr and exit code 0.
+- `shell.support.InstalledShell` (E2E test helper): runs `${shell.installDir}/bin/java-shell` with a cleared
+  environment (`JAVA_HOME`, `PATH`, `HOME` only), writes stdin then closes it, and fails with `AssertionError` (after
+  killing the process, with a bounded wait) if the shell does not exit within the timeout. Large stdin cannot block
+  the caller.
 
 ### Changed
 - Source moved from `src/Main.java` (`package src`) to `src/main/java/shell/Main.java` (`package shell`). No other
