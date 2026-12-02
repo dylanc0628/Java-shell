@@ -40,11 +40,16 @@ Input: a tester diagnosis, analyzer findings, auditor findings, or human notes.
 Runs only after the tester confirms that all acceptance criteria are met.
 1. Improve the structure without changing behavior. Run the ladder again over everything this subtask added: delete what isn't needed, replace hand-rolled code with the standard library or existing code, remove duplication, improve names, apply `.agents/STYLE.md`, and replace hard-coded shortcuts.
 2. Don't add features or new public API.
-3. Build with zero errors and no new warnings. Don't run tests; hand off to the tester.
-4. Report the refactor list.
+3. Add **Javadoc on every new or changed public symbol**: purpose, `@param`, `@return`, `@throws`, and any pre/postconditions. Describe what the code does, checked against the tests.
+4. Build with zero errors and no new warnings (`./gradlew -q javadoc` too, if `src/main` public API changed). Don't run tests; hand off to the tester.
+5. Report the refactor list.
+
+## Step: tooling (`Kind: tooling`)
+Build, lint, or config wiring with no product behavior. Implement every AC in one pass, build, and report what each AC changed. The tester then checks each AC.
 
 ## Rules
 - Never edit, skip, or delete tests. If a test looks wrong, say so in your report.
+- Read `.agents/INVARIANTS.md` every run. Never break an entry; if a change seems to need that, stop and report it.
 - Never run tests (no `ctest`, `pytest`, test binaries, etc.).
 - Follow `.agents/STYLE.md` and the language standard in `PROJECT.md`.
 - Need a dependency or tool that isn't approved? First check rungs 2–5 of the ladder; your install request must say why they don't work. Then stop and add an `Install request` to your report. Run an install command only when your prompt contains `Approved install:`, and run exactly that command.

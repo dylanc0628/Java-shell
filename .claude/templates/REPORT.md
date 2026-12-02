@@ -1,19 +1,22 @@
 # <ID> · <step> · <agent> · attempt <n>
 
+<!-- Keep reports short (about 30 lines). The orchestrator reads them.
+     Include the optional sections only when they have content. Never write "none" in them. -->
+
 **Result:** PASS | FAIL | BLOCK | DONE
 
 ## Did
--
+- (5 bullets or fewer)
 
 ## Files changed
-- `path`: <what>
+- `path`: what changed   (or: none)
 
-## Commands run
+## Commands
 ```
-<cmd>  →  <result, trimmed>
+<cmd>  →  <one-line result>
 ```
 
-## Test timing (tester: regression / gate / baseline)
+## Test timing (optional: tester regression / gate / baseline only)
 | Level | Passed | Failed | Skipped | Duration (s) |
 |---|---|---|---|---|
 | Unit | | | | |
@@ -21,29 +24,22 @@
 | E2E | | | | |
 | **Total (wall clock)** | | | | |
 
-Slowest classes:
+Slowest 3 classes:
 
-## Findings / diagnosis
+## Findings / diagnosis (optional)
 -
 
-## Simplicity notes (Ponytail)
-- Ladder rung used:
-- Removed / reused instead of written:
-- `ponytail:` comments added:
-- Requirements I think are unnecessary (built anyway):
+## Simplicity notes (optional: developer, analyzer)
+- Rung used / reused instead of written / ACs you think are unnecessary (built anyway)
 
-## Assumptions
+## Assumptions (optional)
 -
 
-## Install request (if any; you stop here until it's approved)
-- Name / version:
-- Type: dep | dev tool
-- Purpose:
-- Alternatives considered:
-- Command: `<exact command>`
+## Install request (optional: you stop here until it's approved)
+- Name / version / type (dep | dev tool) / purpose / alternatives / exact command
 
-## Out of scope / follow-ups
+## Out of scope / follow-ups (optional)
 -
 
-## Hand-off
-Next: <agent> — <what they need to do>
+## Hand-off (optional: only when the next step isn't the obvious one)
+Next: <agent> — <what>

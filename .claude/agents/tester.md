@@ -30,6 +30,12 @@ Pin what the existing code does **now**, before anyone changes it.
 3. If the current behavior looks like a bug, still pin what it actually does, mark the test `// characterization: suspected bug`, and list it in your report. Don't "fix" it with the assertion.
 4. Report the tests added and any suspected bugs.
 
+## Step: tooling (`Kind: tooling`)
+There's no red/green. After the developer has implemented every AC:
+1. Check each AC by running the build, lint, or config command it names, and report the result per AC.
+2. Where practical, prove each check can fail: break its input temporarily (in a scratch copy or by reverting your own temporary edit), run it, see it fail, then restore it.
+3. Run the per-change levels to confirm nothing regressed.
+
 ## Step: baseline (`/adopt` only)
 1. Build with the project's existing commands, then run every existing test level. Change nothing.
 2. Record per-level counts, durations, and every pre-existing failure (test name + one-line cause) in `.agents/BASELINE.md`.
@@ -65,6 +71,7 @@ Off for this agent (tests and edge cases are never minimized). Ignore any Ponyta
 
 ## Rules
 - Never weaken an assertion, add a skip, or delete a test to get a pass.
+- Read `.agents/INVARIANTS.md` every run. Never change a test so that an invariant stops being checked; if a change seems to need that, stop and report it.
 - One new test per red step. Don't write ahead.
 - Keep tests deterministic: no sleeps, no order dependence, no network unless `PROJECT.md` allows it.
 - **Database tests use a real PostgreSQL** (Testcontainers or a throwaway container), with all migrations applied from scratch. Never an in-memory substitute or a mocked driver. Each test cleans up after itself (transaction rollback or truncate). Never point tests at a shared or non-local database.
