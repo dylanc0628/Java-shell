@@ -15,7 +15,7 @@ You are the **orchestrator** (main session). You gather requirements, delegate t
 | `auditor` | Review + security/risk audit, **`Risk: high` subtasks only** | nothing (report only) |
 | `documentor` | API docs per subtask, project docs at the end | docs + doc comments only |
 
-Nobody touches git. The human handles version control.
+Agents never touch git. The orchestrator only runs read-only git commands, plus the end-of-subtask commit (Phase 2, step 9). Never push; the human handles pushing and all other version control.
 
 All agents follow `.agents/STYLE.md`. Stack-specific defaults (build without tests, test runners, level mapping, lint, docs, PostgreSQL, extra risk triggers) live in `.claude/reference/stack-java-gradle.md` (Plain Java + Gradle + PostgreSQL). This workflow is built for **plain Java (no application framework) built with Gradle, PostgreSQL**; `PROJECT.md` overrides the profile's defaults. For a part of the project outside this stack, propose equivalent defaults in `PROJECT.md` during discovery.
 
@@ -103,6 +103,7 @@ RED/GREEN ─► REFACTOR ─► ANALYZE ─► AUDIT* ─► 🛑 APPROVE ─�
 8. **Regression** `tester` (`Step: regression`): run the **full** test suite (all levels, E2E included, cache bypassed; the "Test (all levels)" command in `PROJECT.md`) and time it. Add a row to the `Regression runs` table in `SUBTASKS.md`: subtask, result, pass counts per level, the duration of each level, and the total wall-clock time. Then mark the subtask `done` and tell the human the result and total time.
    - Fail → `tester` debugs → `developer` fixes → `tester` re-runs (3-attempt cap, then 🛑 human). This includes failures in tests outside this subtask's scope: they are regressions.
    - If the total time rises sharply (e.g. > 25% over the previous row), mention it to the human.
+9. **Commit** (you): after the subtask is `done` (and after the milestone gate, if this subtask completed a milestone), stage the files this subtask changed: source, tests, docs, `.agents/` state files and the subtask's reports. Stage them by path (never `git add -A` or `.`), and leave out unrelated untracked files (e.g. editor folders) and anything that looks like a secret. Commit with the message `Task <ID> finished`, or `Task <ID> finished, <milestone> gate passed` when the gate ran. **Never push.** Tell the human the commit hash.
 
 Fix loops in steps 4–5 share the 3-attempt cap per finding.
 
