@@ -25,10 +25,9 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M2-06 | Characterize external execution | backfill | integration | M2 | normal | M2-02 | done |
 | M2-E2 | E2E navigation and lookup session (E2) | backfill | e2e | M2 | normal | M1-E1, M2-03, M2-04, M2-06 | done |
 | M2-E3 | E2E external command with args and cwd (E3) | backfill | e2e | M2 | normal | M1-E1, M2-05, M2-06 | done |
-| M3-01 | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.1 | 5.9 | 7.4 | 19.3 |
 | M2-INT | M2 integration: harness isolation | backfill | integration | M2 | normal | M2-01, M2-02, M2-03, M2-04, M2-05, M2-06, M2-E2, M2-E3 | done |
 | M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | done |
-| M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | pending |
+| M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | done |
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | pending |
 | M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | pending |
 | M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | pending |
@@ -87,6 +86,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M2-E3 | 2026-12-01 | pass | 31/31 | 59/59 | 7/7 | 0.1 | 5.6 | 7.3 | 18.2 |
 | M2-INT | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.3 | 5.9 | 7.4 | 19.6 |
 | M3-01 | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.1 | 5.9 | 7.4 | 19.3 |
+| M3-02 | 2026-12-21 | pass | 46/46 | 69/69 | 7/7 | 0.1 | 6.0 | 7.3 | 24.9 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -391,7 +391,7 @@ These apply to every subtask below; individual subtasks only add to them.
 - [ ] AC1: with two `PATH` dirs both holding `hello`, `type hello` and running `hello` both use the first dir.
 - [ ] AC2: a non-executable regular file and a directory named `hello` are skipped (a later dir wins, or `not found`).
 - [ ] AC3: `PATH` unset → `type ls` → `ls: not found`; `ls` → `ls: command not found`.
-- [ ] AC4: empty `PATH` entries (leading `:`, `a::b`, trailing `:`) don't find an executable in the shell's working dir. From the code, `new File("", cmd)` resolves against `/`, not the cwd as PLAN.md assumed. Pin what is observed.
+- [x] AC4: empty `PATH` entries (leading `:`, `a::b`, trailing `:`) don't find an executable in the shell's working dir. From the code, `new File("", cmd)` resolves against `/`, not the cwd as PLAN.md assumed. Pin what is observed.
 - [ ] AC5: names with `/` are joined to each `PATH` dir: `type ./hello` with `hello` only in the cwd → `./hello: not found`; `type /bin/sh` → `/bin/sh: not found` unless `<PATH dir>/bin/sh` exists; `/bin/sh -c true` → `/bin/sh: command not found`. Pin as `characterization: suspected bug`; fixed in M4-06 (decision 9).
 
 **Status:** done
@@ -510,19 +510,21 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/PathResolver.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/PathResolverTest.java` (`@TempDir`)
 
 **Acceptance criteria**
-- [ ] AC0: current PATH lookup pinned by M2-05 and the `type` tests in M2-03.
-- [ ] AC1: `new PathResolver(pathValue).find(cmd)` returns the first executable regular file in `PATH` order, as an absolute `Path`.
-- [ ] AC2: non-executable files and directories are skipped; `Optional.empty()` when nothing matches.
-- [ ] AC3: a `null` or empty `PATH` value returns `Optional.empty()`.
-- [ ] AC4: empty `PATH` entries and names containing `/` give the same results M2-05 pinned. `Path.resolve` treats an absolute or empty part differently from `new File(dir, cmd)`; any difference is a behavior change and goes to the human.
-- [ ] AC5: the path printed by `type` is byte-identical to the old `File.getAbsolutePath()` string (M2 tests pass unchanged).
-- [ ] AC6: the M1 `StringSplitter` suppression is removed, the `String.split` semantics are kept (empty entries kept except trailing ones), and `compileJava` passes.
+- [x] AC0: current PATH lookup pinned by M2-05 and the `type` tests in M2-03.
+- [x] AC1: `new PathResolver(pathValue).find(cmd)` returns the first executable regular file in `PATH` order, as an absolute `Path`.
+- [x] AC2: non-executable files and directories are skipped; `Optional.empty()` when nothing matches.
+- [x] AC3: a `null` or empty `PATH` value returns `Optional.empty()`.
+- [x] AC4: empty `PATH` entries and names containing `/` give the same results M2-05 pinned. `Path.resolve` treats an absolute or empty part differently from `new File(dir, cmd)`; any difference is a behavior change and goes to the human.
+- [x] AC5: the path printed by `type` is byte-identical to the old `File.getAbsolutePath()` string (M2 tests pass unchanged).
+- [x] AC6: the M1 `StringSplitter` suppression is removed, the `String.split` semantics are kept (empty entries kept except trailing ones), and `compileJava` passes.
 
 **Notes / assumptions**
 - Until M3-08, `Main` builds it with `System.getenv("PATH")`.
+- Human decision (2026-12-01): a whole `PATH` value of `""` finds nothing (AC3), a deliberate change from the old `findPath`, which resolved it against `/`. Empty entries inside a non-empty `PATH` keep resolving against `/` (AC4). Pin the new behavior with an integration test.
+- Human decision (2026-12-01, audit finding): a candidate whose absolute path can't be converted to a `Path` (`InvalidPathException`, e.g. an unmappable character) is treated as no match and the search continues; `type` then reports `not found` and the shell survives. The old `java.io.File` `?`-substitution match is deliberately not kept.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
@@ -637,12 +639,19 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Kind:** change
 - **Type:** integration
 - **Milestone:** M3
-- **Risk:** high (process I/O via `ProcessBuilder`, cwd and `PATH` from shell state, interrupt handling)
+- **Risk:** high (process I/O via `ProcessBuilder`, cwd and `PATH` from shell state, interrupt handling; decides which file is executed for a `PATH` lookup)
 - **Depends on:** M3-06, M3-07
-- **Files (expected):** `src/main/java/shell/exec/Executor.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/exec/ExecutorTest.java` (builtin dispatch, captured `Io`), `src/integrationTest/java/shell/exec/ExecutorIT.java` (real helpers)
+- **Files (expected):** `src/main/java/shell/exec/Executor.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/exec/ExecutorTest.java` (builtin dispatch, captured `Io`), `src/integrationTest/java/shell/exec/ExecutorIT.java` (real helpers), `src/integrationTest/java/shell/PathLookupIT.java` (AC0b pins, updated by AC8). If the human picks Q1 option (b) (see notes): also `src/main/java/shell/PathResolver.java`, `src/test/java/shell/PathResolverTest.java`.
 
 **Acceptance criteria**
 - [ ] AC0: current behavior pinned by M2-03, M2-05 and M2-06.
+- [ ] AC0b: the current `type`-vs-execution divergence is pinned at process level in `PathLookupIT` (`ShellProcess`, `@Tag("suspected-bug")`, `characterization: suspected bug`); the tests pass before the change. Each helper `tool` writes a distinct marker file. "Pin what is observed" applies to (iii)-(v); the expected values below come from the JDK source.
+  - (i) empty entry: `PATH=":<d2>"`, `tool` in the shell's start dir and in `<d2>` → `type tool` prints `<d2>/tool`; `tool` runs the start-dir copy.
+  - (ii) relative entry after `cd`: start dir `S`, `PATH="rel"`, `S/rel/tool` and `S/other/rel/tool` → `type tool` prints `S/rel/tool` before and after `cd other`; after `cd other`, `tool` runs `S/other/rel/tool`.
+  - (iii) start failure falls through: `PATH="<d1>:<d2>"`, `<d1>/tool` has `#!/nonexistent/interp`, `<d2>/tool` works → `type tool` prints `<d1>/tool`; `tool` (expected) runs `<d2>/tool` and prints no `failed to execute`.
+  - (iv) name with `/` joined to a `PATH` entry (M2-05 AC5 mechanics): `PATH="<p>"`, `<p>/bin/tool` and a decoy `<start dir>/bin/tool` → `type bin/tool` prints `<p>/bin/tool`; `bin/tool` (expected) runs the start-dir decoy.
+  - (v) Linux only (`@EnabledOnOs(OS.LINUX)` + why-comment; the cleared env gives an ASCII path encoding there, not on macOS): `PATH="<T>/dé:<T>/d2"`, `tool` in both → `type tool` prints `<T>/d2/tool` (M3-02 rule: unrepresentable → no match); `tool` (expected) runs the `dé` copy.
+  - These pins are updated to the AC8 behavior in this subtask (not deleted), and the change is listed in the approval summary.
 - [ ] AC1: a builtin name runs the `Builtins` command with the full args and the given `Io`.
 - [ ] AC2: an external command found on the state's `PATH` runs with the exact args in `state.currentDir()`, and `execute` returns only after it finished (the helper writes its args and `pwd` to a file; the file is complete when `execute` returns).
 - [ ] AC3: `PATH` comes from `ShellState`, not `System.getenv`: a state whose `PATH` holds a temp bin runs that helper.
@@ -650,11 +659,25 @@ These apply to every subtask below; individual subtasks only add to them.
 - [ ] AC5: not found → `<cmd>: command not found` on `io.out()`; start failure (bad interpreter) → `<cmd>: failed to execute` on `io.out()` (streams unchanged until M4-03).
 - [ ] AC6: if the calling thread is interrupted while waiting, `execute` returns with the interrupt flag still set.
 - [ ] AC7: externals keep `inheritIO`; `Main` runs commands only through `Executor`; M2-06 passes unchanged.
+- [ ] AC8: `type` and execution resolve the same file. For a non-builtin name, `Executor` calls `PathResolver` once, with the state's `PATH`, and starts the returned absolute path (its `toString()`, byte-identical to what `type` prints) as the program. There is no second lookup: not by name in the JDK, and not via `System.getenv("PATH")`. The AC0b pins become:
+  - (i) `tool` runs `<d2>/tool`; the start-dir marker is absent (empty entries keep resolving against `/`, M3-02 AC4).
+  - (ii) **pending Q1**. Under the recommended option (a): after `cd other`, `type tool` prints `S/rel/tool` and `tool` runs `S/rel/tool`; the `S/other/rel` marker is absent. Under option (b): both use `S/other/rel/tool`.
+  - (iii) `tool: failed to execute` on `io.out()` (stream unchanged until M4-03); the `<d2>` marker is absent; the shell continues.
+  - (iv) `bin/tool` runs `<p>/bin/tool`; the start-dir decoy marker is absent (interim until M4-06 replaces the handling of names with `/`).
+  - (v) `tool` runs `<T>/d2/tool`; the `dé` marker is absent.
+- [ ] AC9: the child's `argv[0]` (a script's `$0`) is that same absolute path string; `argv[1..]` stay exactly as typed (AC2). Test: a helper script writes `$0` to a file, and it equals the path `type` printed for the same name and the same state.
 
 **Notes / assumptions**
 - `inheritIO` output can't be captured in-process; ITs use helpers that write files.
 - Today the child isn't destroyed on interrupt; that is kept (no behavior change). Flagged for the auditor.
 - In production the state's env is `System.getenv()`, so AC4 changes nothing observable.
+- Human decision (2026-12-01): fix the `type`-vs-execution divergence here (M3-02 audit, first advisory finding). Today `PathResolver` is only a gate. `ProcessBuilder` gets the bare name, and the JDK (`childproc.c`, `JDK_execvpe`) searches the **JVM's** `PATH`, not the child's env. That search treats empty entries as `./`, resolves relative entries against `pb.directory(currentDir)`, and moves on to the next dir after `ENOENT` (bad interpreter). AC8 therefore also makes AC3 meaningful in-process: a state `PATH` that isn't the JVM's `PATH` can only work if the resolved path is executed. The tester should confirm this reading in the red step.
+- `argv[0]` (AC9): `ProcessBuilder` passes the program string as `argv[0]`, and the JDK can't set them separately. Today a binary sees the bare name (`tool`), and a script's `$0` is the JDK-built `<entry>/tool`. After AC8, both see the absolute path. Bash passes the name as typed as `argv[0]`. Visible effects: usage messages and `ps` show the full path; multi-call binaries that dispatch on the basename still work. Keeping the typed name would need native `posix_spawn` through FFM or an `exec -a` shell wrapper (not POSIX `sh`); both are rejected as out of proportion. M4-06's note proposes the same for names with `/`.
+- The M3-02 `PathResolver` contract is unchanged unless Q1 picks (b): empty entries → `/`, relative entries → the JVM start dir, `PATH=""` → nothing found, unrepresentable candidate → no match. Execution now follows the same contract, so `PATH=""` gives `command not found`, and an unrepresentable-only match gives `command not found`.
+- Check/use: the gap between the `isFile`/`canExecute` check and the start now covers one fixed path. A file removed in between gives `failed to execute` (today the JDK fell through to a later dir). A file replaced in between runs the replacement, as in any shell.
+- The program string is converted with the JVM path encoding. `PathResolver` only returns representable paths (M3-02), so the bytes the child executes match the file that was checked.
+- In-process `ExecutorIT` resolves relative `PATH` entries against the Gradle worker's cwd (the JVM start dir), so (ii) is tested only at process level, in `PathLookupIT`.
+- **Q1 (open, for the human): what do relative `PATH` entries resolve against after `cd`?** The plan doesn't settle it. (a) The JVM start dir (recommended): keeps the M3-02 pin, and a `cd` can't change which binary a name runs; this differs from bash. (b) `state.currentDir()` at lookup time (bash): `PathResolver` needs a base-dir parameter, the M3-02 relative-entry pins are updated, and `type` output changes after `cd`. (c) Ignore relative entries (not recommended: a pinned behavior change beyond this decision).
 
 **Status:** pending
 **Attempts (current red test):** 0/3
@@ -1247,3 +1270,4 @@ These apply to every subtask below; individual subtasks only add to them.
 ## Changelog
 - 2026-11-29: initial subtasks from the approved PLAN.md (planner)
 - 2026-11-29: SUBTASKS approval decisions applied (planner): M6-04 AC6 approved, pipe closed after the builtin replaces `Redirect.DISCARD` (decision 8); new M4-06 "Command names containing `/`" (change, integration, Risk: high, depends on M3-INT and M4-03), M2-05 AC5 now points at it, M4-INT depends on it and gains AC5 plus extended AC1/AC4 and Risk: high (decision 9); fd duplication is rejected: M5-01 AC7-AC8, M5-02 AC8-AC9, M5-INT AC8; the other bash-style assumptions are marked accepted in their notes (decision 10); status `pending` confirmed (decision 11); marked approved
+- 2026-12-01: M3-08 revised (planner, human decision 2026-12-01: fix the `type`-vs-execution divergence). Added AC0b (process-level pins of the divergence, updated in this subtask), AC8 (execute the absolute path `PathResolver` returns; one lookup), AC9 (`argv[0]`/`$0` = that path); risk reason and files extended; notes on the JDK's parent-`PATH` search, `argv[0]`, check/use, and open Q1 (relative entries after `cd`). AC0-AC7 unchanged. Pending human re-approval.

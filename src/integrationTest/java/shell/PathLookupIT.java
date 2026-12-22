@@ -9,18 +9,23 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import shell.support.ShellProcess;
 import shell.support.ShellProcess.Result;
 
 /**
- * Characterization tests for the PATH lookup ({@code findPath}), observed through {@code type} and command
+ * Characterization tests for the PATH lookup ({@code PathResolver}), observed through {@code type} and command
  * execution in a child JVM started by {@link ShellProcess}.
  *
- * <p>The expectations pin the current behavior, not a specification. Empty {@code PATH} entries are pinned as not
- * searching the working directory. Tests tagged {@code suspected-bug} pin the handling of command names that contain
- * a slash: such a name is joined to each {@code PATH} directory instead of being used as given. M4-06 is scheduled to
- * fix this, and those tests will need new expectations then.
+ * <p>Most expectations pin pre-existing behavior. Two approved changes (human decision, 2026-12-01) are pinned here
+ * as well: a {@code PATH} value of {@code ""} finds nothing (the old code searched {@code /}), and a candidate whose
+ * name the path encoding cannot represent is skipped, so the search continues (the old code matched a
+ * {@code ?}-substituted file). Empty {@code PATH} entries inside a non-empty value are pinned as not searching the
+ * working directory. Tests tagged {@code suspected-bug} pin the handling of command names that contain a slash: such a
+ * name is joined to each {@code PATH} directory instead of being used as given. M4-06 is scheduled to fix this, and
+ * those tests will need new expectations then.
  *
  * <p>Not pinned: running a slash name that resolves through a joined {@code PATH} directory to the real
  * {@code /bin/sh} (for example, {@code bin/sh} under a {@code PATH} entry). That child process shares stdin with the
@@ -37,6 +42,16 @@ class PathLookupIT {
         Files.writeString(file, "#!/bin/sh\n" + body + "\n");
         assertThat(file.toFile().setExecutable(true)).isTrue();
         return file;
+    }
+
+    private static void requireHostShell() {
+        Path sh = Path.of("/bin/sh");
+        assertThat(Files.isRegularFile(sh))
+                .as("precondition: /bin/sh is a file")
+                .isTrue();
+        assertThat(Files.isExecutable(sh))
+                .as("precondition: /bin/sh is executable")
+                .isTrue();
     }
 
     private static Map<String, String> path(String value) {
@@ -177,6 +192,7 @@ class PathLookupIT {
     @Tag("suspected-bug")
     @Timeout(60)
     void lookup_absolutePathName_isJoinedToPathDirAndNotFound() {
+        requireHostShell();
         Result result = ShellProcess.run(cwd, path("/bin:/usr/bin"), "type /bin/sh\n/bin/sh -c true\nexit\n");
 
         assertThat(result.stdout()).isEqualTo("$ /bin/sh: not found\n$ /bin/sh: command not found\n$ ");
@@ -194,5 +210,79 @@ class PathLookupIT {
         Result result = ShellProcess.run(cwd, path(root.toString()), "type /bin/sh\nexit\n");
 
         assertThat(result.stdout()).isEqualTo("$ /bin/sh is " + nested + "\n$ ");
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_emptyEntryWithRelativeSlashName_resolvesAgainstFilesystemRoot(@TempDir Path other) {
+        requireHostShell();
+        Result result = ShellProcess.run(cwd, path(":" + other), "type bin/sh\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ bin/sh is /bin/sh\n$ ");
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_emptyPathValueWithRelativeSlashName_typeReportsNotFound() {
+        requireHostShell();
+        Result result = ShellProcess.run(cwd, path(""), "type bin/sh\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ bin/sh: not found\n$ ");
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_emptyPathValueWithRelativeSlashName_executionReportsCommandNotFound() {
+        requireHostShell();
+
+        Result result = ShellProcess.run(cwd, path(""), "bin/sh\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ bin/sh: command not found\n$ ");
+        assertThat(result.exitCode()).isZero();
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_relativePathEntry_typePrintsEntryResolvedAgainstWorkingDirectory() throws IOException {
+        Path rel = Files.createDirectory(cwd.resolve("rel"));
+        script(rel, "hello", "echo rel");
+
+        Result result = ShellProcess.run(cwd, path("rel"), "type hello\nhello\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ hello is " + cwd.toRealPath() + "/rel/hello\n$ rel\n$ ");
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_entryWithTrailingAndDoubleSlashes_typePrintsNormalizedPath(@TempDir Path dir) throws IOException {
+        Path expected = script(dir, "hello", "echo hi");
+
+        Result result = ShellProcess.run(cwd, path(dir + "//"), "type hello\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ hello is " + expected + "\n$ ");
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_entryWithDotSegment_typePrintsDotSegmentUnnormalized(@TempDir Path dir) throws IOException {
+        script(dir, "hello", "echo hi");
+
+        Result result = ShellProcess.run(cwd, path(dir + "/./"), "type hello\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ hello is " + dir + "/./hello\n$ ");
+    }
+
+    @Test
+    @EnabledOnOs(value = OS.LINUX, disabledReason = "needs ASCII path encoding")
+    @Timeout(60)
+    void lookup_nameUnrepresentableInPathEncoding_isNotFoundAndShellKeepsRunning(@TempDir Path dir) throws IOException {
+        Path decoy = script(dir, "t?ol", "echo decoy-ran");
+        assertThat(decoy).exists();
+
+        Result result = ShellProcess.run(cwd, path(dir.toString()), "type t\u00e9ol\nt\u00e9ol\necho alive\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ t?ol: not found\n$ t?ol: command not found\n$ alive\n$ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
     }
 }

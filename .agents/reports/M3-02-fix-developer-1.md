@@ -1,0 +1,3 @@
+# M3-02 fix developer 1 (Attempt 1/3)
+Changed `PathResolver.java` only. After the isFile/canExecute filter, each candidate is converted with a new private `toPath(File)`. It catches only `InvalidPathException` and returns `Optional.empty()`. `flatMap(Optional::stream).findFirst()` then continues the search, so an unrepresentable candidate (including the `?`-substituted File match) is never returned. Lookup order, split semantics and the path string are unchanged. Added the comment explaining why `java.io.File` is kept for joining.
+Build: `./gradlew compileJava compileTestJava spotlessCheck checkstyleMain` passed. Tests not run.

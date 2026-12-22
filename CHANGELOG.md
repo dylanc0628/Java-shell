@@ -92,6 +92,13 @@ All notable changes to this project are documented here. The format follows
   in `MainProcessIT` (`UnusedVariable`). No behavior change.
 - Checkstyle findings in `Main.tokenize` (`NeedBraces`, `MultipleVariableDeclarations`) are suppressed with
   `@SuppressWarnings("checkstyle:...")` and a `TODO(M3)` comment. No behavior change.
+- PATH lookup extracted from `shell.Main` into `shell.PathResolver` (`new PathResolver(pathValue).find(command)` returns
+  `Optional<Path>`). The `Main.findPath` wrapper and its `StringSplitter` suppression are removed. Output is unchanged
+  except for two approved behavior changes (human decision, 2026-12-01):
+  - A `PATH` value of `""` finds nothing. It used to search `/`.
+  - A candidate whose path the path encoding cannot represent is skipped, and the search continues. It used to match
+    a `?`-substituted file with a different name.
+  Pinned by `PathLookupIT` and `PathResolverTest`. Javadoc documents the lookup contract.
 
 ### Known issues
 - Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`

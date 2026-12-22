@@ -37,12 +37,11 @@ public class Main {
                                 || arguments.get(1).equals("cd")) {
                             System.out.println(arguments.get(1) + " is a shell builtin");
                         } else {
-                            String path = findPath(arguments.get(1));
-                            if (path != null) {
-                                System.out.println(arguments.get(1) + " is " + path);
-                            } else {
-                                System.out.println(arguments.get(1) + ": not found");
-                            }
+                            System.out.println(arguments.get(1)
+                                    + new PathResolver(System.getenv("PATH"))
+                                            .find(arguments.get(1))
+                                            .map(path -> " is " + path)
+                                            .orElse(": not found"));
                         }
                     }
                     case "pwd" -> System.out.println(currentDir);
@@ -69,8 +68,9 @@ public class Main {
                         }
                     }
                     default -> {
-                        String path = findPath(arguments.get(0));
-                        if (path != null) {
+                        if (new PathResolver(System.getenv("PATH"))
+                                .find(arguments.get(0))
+                                .isPresent()) {
                             try {
                                 ProcessBuilder pb = new ProcessBuilder(arguments);
                                 pb.directory(new File(currentDir));
@@ -88,22 +88,5 @@ public class Main {
                 }
             }
         }
-    }
-
-    // TODO(M3): StringSplitter: String.split on PATH; pinned behavior
-    @SuppressWarnings("StringSplitter")
-    public static String findPath(String command) {
-        String pathEnv = System.getenv("PATH");
-        if (pathEnv == null) {
-            return null;
-        }
-
-        for (String dir : pathEnv.split(File.pathSeparator)) {
-            File file = new File(dir, command);
-            if (file.isFile() && file.canExecute()) {
-                return file.getAbsolutePath();
-            }
-        }
-        return null;
     }
 }

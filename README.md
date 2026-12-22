@@ -145,9 +145,10 @@ Suppression convention:
   `checkstyle:` prefix and the check name (for example `@SuppressWarnings("checkstyle:NeedBraces")`).
 - Add a `// TODO(M3): <reason>` comment above the annotation. The M3 milestone (the split of `Main`) removes the
   existing suppressions.
-- Current suppressions: `DefaultCharset` and `StringSplitter` in `shell.Main` (`main`, `findPath`), and `UnusedVariable`
-  on the stderr drain in `MainProcessIT`. The last one is in test code and has a comment explaining why the drain is
-  needed. Checkstyle `NeedBraces` and `MultipleVariableDeclarations` on `shell.Main.tokenize`.
+- Current suppressions: `DefaultCharset` on `shell.Main.main` (`Scanner(System.in)` uses the platform charset; the
+  `TODO(M3)` comment above it explains why it is kept), and `UnusedVariable` on the stderr drain in `MainProcessIT`.
+  The last one is in test code and has a comment explaining why the drain is needed. There are no Checkstyle
+  suppressions.
 
 ## Lint (Checkstyle)
 
@@ -168,9 +169,8 @@ Rules enforced:
   `method_condition_result` form from `.agents/STYLE.md`. The rule is path-scoped: the strict form applies under
   `src/main/` only, and the underscore form applies under the test source sets only.
 
-Suppressions: the same `@SuppressWarnings` convention as above, with the `checkstyle:` prefix. The only Checkstyle
-suppression is on `Main.tokenize`, which has unbraced `if` bodies and a multi-variable declaration. That method is
-scheduled for the M3 split.
+Suppressions: the same `@SuppressWarnings` convention as above, with the `checkstyle:` prefix. There are currently no
+Checkstyle suppressions.
 
 ## Project layout
 
@@ -185,7 +185,7 @@ src/test/java/shell/        Unit tests
 src/integrationTest/java/   Integration tests (suite integrationTest)
 src/e2eTest/java/           End-to-end tests (suite e2eTest)
 src/test/smoke/             baseline-smoke.sh (behavior pin for the start script)
-.agents/, .claude/          Agent workflow files (not part of the product)
+.agents/                    Agent workflow files (not part of the product)
 ```
 
 ## Contributing

@@ -1,0 +1,5 @@
+# M3-02 refactor tester-2 (tests only)
+- Added `requireHostShell()` precondition (/bin/sh is a regular file and executable) to PathResolverTest (find_emptyPath, find_emptyEntryInNonEmptyPath, find_emptyEntryBetweenDirs, find_trailingEmptyEntries, find_pathOfOnlySeparators, find_absoluteNameNotUnderAnyPathDir) and PathLookupIT (absolutePathName_isJoinedToPathDirAndNotFound, emptyEntryWithRelativeSlashName, emptyPathValueWithRelativeSlashName_typeReportsNotFound, plus new test). find_nameContainingSlash uses a temp dir, so no guard.
+- New IT `lookup_emptyPathValueWithRelativeSlashName_executionReportsCommandNotFound`: PATH="", stdin `bin/sh\nexit\n` -> `$ bin/sh: command not found\n$ `, exit 0. Fail proof: changed expectation, test failed; restored.
+- PathLookupIT Javadoc: `findPath` -> `PathResolver` (plain rename).
+- Run (--rerun-tasks): unit 46 pass/0 fail/0 skip; integration 69 pass/0/0 after findPath removal. spotlessCheck, checkstyleTest, checkstyleIntegrationTest pass (spotlessApply reformatted the helper).
