@@ -1,7 +1,7 @@
 # Project: Java-shell
 
 **Mode:** adopted
-**Stack profile:** java-gradle (`.claude/reference/stack-java-gradle.md`), with these deviations: **no database**, and **Gradle is not set up yet** (introducing it is the first subtask).
+**Stack profile:** java-gradle (`.agents/plugins/tdd-workflow/reference/stack-java-gradle.md`), with these deviations: **no database**, and **Gradle is not set up yet** (introducing it is the first subtask).
 **Parts:** a single CLI application. At adoption it was one file, `src/Main.java` (`package src;`), with no build system.
 
 ## Purpose
@@ -86,14 +86,17 @@ Anything not listed here needs an install request and human approval.
 See `.agents/STYLE.md`.
 
 ## Commands
-Valid once the Gradle subtask is done:
-- Build: `./gradlew assemble`
-- Build, no tests (developer): `./gradlew assemble testClasses integrationTestClasses e2eTestClasses`
-- Smoke run (developer): `./gradlew installDist && printf 'echo hi\nexit\n' | build/install/java-shell/bin/java-shell`
-- Test (per-change levels): `./gradlew test integrationTest`
-- Test (all levels): `./gradlew test integrationTest e2eTest --rerun-tasks` (also the regression run at the end of every subtask, timed by the tester)
-- Lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava` (Error Prone and `-Xlint:all -Werror` run in `compileJava`)
-- Docs: `./gradlew javadoc`
+Valid once the Gradle subtask is done (agents should prefer `.agents/plugins/tdd-workflow/scripts/gw.sh <tasks>` over raw `./gradlew <tasks>` so builds and tests run cleanly in read-only `~/.gradle` sandboxes without retries or prompts):
+- Build: `.agents/plugins/tdd-workflow/scripts/gw.sh assemble` (or `./gradlew assemble`)
+- Build, no tests (developer): `.agents/plugins/tdd-workflow/scripts/gw.sh assemble testClasses integrationTestClasses e2eTestClasses`
+- Refactor pre-flight, no tests (developer): `.agents/plugins/tdd-workflow/scripts/gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`
+- Smoke run (developer): `.agents/plugins/tdd-workflow/scripts/gw.sh installDist && printf 'echo hi\nexit\n' | build/install/java-shell/bin/java-shell`
+- Test (unit-isolated intermediate green verify): `.agents/plugins/tdd-workflow/scripts/gw.sh test`
+- Test (per-change levels — post-refactor & wired changes): `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest`
+- Test (end-of-subtask regression — all levels, Gradle input cache active): `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest e2eTest`
+- Test (milestone gate & wrap-up — all levels, cache bypassed): `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest e2eTest --rerun-tasks`
+- Lint (analyzer): `.agents/plugins/tdd-workflow/scripts/gw.sh spotlessCheck checkstyleMain checkstyleTest checkstyleIntegrationTest checkstyleE2eTest compileJava compileTestJava compileIntegrationTestJava compileE2eTestJava` (plus `javadoc` when public `src/main` API changed)
+- Docs: `.agents/plugins/tdd-workflow/scripts/gw.sh javadoc`
 
 Before Gradle exists (baseline only):
 - Build: `javac -Xlint:all -d <scratch>/out src/Main.java`

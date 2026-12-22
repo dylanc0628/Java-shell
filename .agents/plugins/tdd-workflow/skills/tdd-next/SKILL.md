@@ -1,0 +1,56 @@
+---
+name: tdd-next
+description: >-
+  Executes or resumes the Phase 2 TDD multi-agent loop for the current in-flight subtask, the next ready subtask, or a user-specified subtask ID in .agents/SUBTASKS.md. Use when the user asks to run the next subtask, continue/resume/approve a subtask, or types "next" / "/next [<ID>]".
+---
+
+# TDD Workflow: Next / Resume Subtask
+
+Run or resume Phase 2 from `.agents/plugins/tdd-workflow/rules/AGENTS.md` for one subtask.
+
+## 1. Select or Resume the Target Subtask
+1. Check if `.agents/HANDOFF.md` exists and read `.agents/SUBTASKS.md` (Index + target subtask section).
+2. Determine the target subtask:
+   - If the user named a specific `<ID>` (e.g., `M3-03`), use that subtask (verifying its `Depends on` subtasks are `done`).
+   - Otherwise, check whether any subtask is **already in flight** (`Status` is not `pending`, `done`, or `blocked`). If one is in flight, **resume that subtask at its current step** rather than starting a new `pending` one.
+   - Otherwise, pick the first subtask in `.agents/SUBTASKS.md` whose `Status` is `pending` and whose `Depends on` entries are all `done`.
+3. Initialize `update_steps` with the applicable checklist for this subtask's `Kind` and `Risk`, and keep `update_focus` + `.agents/SUBTASKS.md`'s `Status` updated at phase transitions.
+
+## 2. Run the Automated Pre-Approval Loop
+Follow `.agents/plugins/tdd-workflow/rules/AGENTS.md`, reusing each role's subagent conversation within this subtask via `send_message` (except when escalating `Model` to `"pro"` for `debug` or `fix` attempt `3/3`):
+
+- **`Kind: new` or `Kind: change`:**
+  1. `characterize` (`Kind: change` only) → `tester` pins AC0 current behavior (writes checkpoint report).
+  2. `red` (`tester`) ⇄ `green` (`developer`) → `verify` (`tester`):
+     - **`Risk: normal` + `Type: unit`:** `tester` may batch all unmet unit ACs (one distinct test method per AC) in a single `red` pass → single `developer` `green` pass → `tester` unit `verify` (`gw.sh test`), plus a second batch if `Main` rewiring is separate.
+     - **`Risk: high` (or integration/E2E):** strict 1-AC-at-a-time `red ⇄ green → verify`.
+     - Routine `red`, `green`, `fix`, `refactor`, and `verify` turns use concise `<= 5`-line chat hand-offs without writing `.agents/reports/` files.
+     - On verification failure: `tester` (`Step: debug`, `Model="pro"`, writes debug report) → `developer` (`Step: fix`; `Model="pro"` on attempt `3/3`). Enforce the **3-attempt cap** per red test/batch.
+  3. `refactor` (`developer` cleans up, adds Javadoc on new/changed public API, and runs the single-command `spotlessApply checkstyleMain compileJava ... javadoc` pre-flight) → `verify` (`tester` runs full per-change levels `gw.sh test integrationTest`).
+  4. `analyze` (`analyzer`, `Model="flash"`, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` re-check; route `act` simplicity items once through `developer` (`refactor`) → `tester`.
+  5. `audit` (`auditor`, `Model="pro"`, **`Risk: high` only**, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` → `auditor` re-check.
+- **`Kind: backfill`:**
+  1. `characterize` (`tester`) → `analyze` (`analyzer`) → `audit` (`auditor`, `Risk: high` only).
+- **`Kind: tooling`:**
+  1. `tooling` (`developer` implements all ACs in one pass) → `tooling` (`tester` verifies each AC) → `analyze` (`analyzer`).
+
+Relay between subagents automatically without pausing. **Stop for the human (🛑) only when:**
+- Reaching the **Approval Gate** (`Status: awaiting-approval` / `approval`),
+- Hitting the **3-attempt cap** (`Status: blocked`),
+- A subagent files an **Install request**, or
+- Two subagents have a spec/finding disagreement or human decision prompt requiring user input.
+
+## 3. At the 🛑 Approval Gate
+Present a concise approval summary with clickable links:
+- Files changed and tests added
+- `analyzer` verdict and `auditor` verdict (if `Risk: high`)
+- Simplicity notes and open/advisory notes
+- Optional **Workflow tweak suggestions** (if you observed any time/token bottleneck during this subtask; wait for human confirmation before changing workflow files)
+- Ask whether any acceptance criterion should be added as a permanent rule in `.agents/INVARIANTS.md`.
+
+## 4. Post-Approval Wrap of the Subtask (Once Human Approves)
+1. Append any human-confirmed invariants to `.agents/INVARIANTS.md` (and apply any workflow tweaks the human explicitly approved).
+2. **Document** (`documentor`, `Model="flash"`): run **only** if the subtask changed user-visible behavior, CLI/build commands, documented suppressions, or user-facing public API (skip for `backfill`, `tooling`, and internal refactoring subtasks with no user-visible change).
+3. **Timed Regression** (`tester`, `Step: regression`): run `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest e2eTest` (Gradle input cache active; `--rerun-tasks` is reserved for milestone gates and wrap-up), timed. Append the row to `Regression runs` in `.agents/SUBTASKS.md`, mark the subtask `done`, and show the user the result, total wall-clock time, and the **full `Regression runs` table before committing** (flagging >25% regressions over comparable rows).
+4. **Milestone Gate** (if this completes every subtask in the milestone): run `tester` (`Step: gate`, `gw.sh test integrationTest e2eTest --rerun-tasks`, timed), run `documentor` for batched `backfill`/`tooling` CHANGELOG entries, and mark the milestone `passed` in `.agents/SUBTASKS.md`.
+5. **Commit** (Orchestrator): stage **only** this subtask's files by explicit path (never `git add -A` or `git add .`; exclude unrelated untracked files), commit with `Task <ID> finished` (or `Task <ID> finished, <M> gate passed`) + blank line + short bullet body (no AI attribution trailers), verify with `git log -1 --format=%B`, **never push**, mark all `update_steps` items `done`, and report the commit hash.

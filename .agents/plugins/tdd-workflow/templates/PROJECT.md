@@ -1,7 +1,7 @@
 # Project: <name>
 
 **Mode:** new | adopted
-**Stack profile:** java-gradle (`.claude/reference/stack-java-gradle.md`)
+**Stack profile:** java-gradle (`.agents/plugins/tdd-workflow/reference/stack-java-gradle.md`)
 **Parts:** <e.g. backend `api/` (FastAPI), frontend `web/` (React)>
 
 ## Purpose
@@ -33,12 +33,12 @@
 ## Test levels
 | Level | Enabled | Framework | Folder | Command | Runs |
 |---|---|---|---|---|---|
-| Unit | yes | | `tests/unit/` | | per change |
-| Integration | yes / no | | `tests/integration/` | | per change |
-| E2E | yes / no | | `tests/e2e/` | | milestone gate + wrap-up |
+| Unit | yes | | `src/test/java/` | `./gradlew test` | per change |
+| Integration | yes / no | | `src/integrationTest/java/` | `./gradlew integrationTest` | per change |
+| E2E | yes / no | | `src/e2eTest/java/` | `./gradlew e2eTest` | end of every subtask (regression) + milestone gate + wrap-up |
 
 ## Environments / profiles
-- <e.g. Spring profiles dev, test; required env vars; services such as Postgres or Kafka>
+- <e.g. required env vars; services such as Postgres>
 
 ## Constraints
 - Platforms:

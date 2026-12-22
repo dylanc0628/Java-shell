@@ -1,6 +1,6 @@
 # Baseline: <project>
 
-Captured during `/adopt`, before any framework work. Findings listed here are **pre-existing**: advisory for new subtasks, never blocking, unless a subtask's own changes make them worse.
+Captured during `tdd-adopt`, before any framework work. Findings listed here are **pre-existing**: advisory for new subtasks, never blocking, unless a subtask's own changes make them worse.
 
 ## Build
 - Command: `<cmd>`

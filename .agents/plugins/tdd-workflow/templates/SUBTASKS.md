@@ -1,9 +1,8 @@
 # Subtasks
 
-Status values: `pending` → `red` → `green` → `refactor` → `analyze` → `audit` → `awaiting-approval` → `document` → `done` | `blocked`
+Status values: `pending` → `characterize` → `red` → `green` → `refactor` → `analyze` → `audit` → `awaiting-approval` → `document` → `regression` → `done` | `blocked`
 Type values: `unit` | `integration` | `e2e`
-Kind values: `new` | `change` (starts with AC0 characterization) | `backfill` (characterization tests only)
-Status also includes `characterize` (before `red`) for change/backfill subtasks.
+Kind values: `new` | `change` (starts with AC0 characterization) | `backfill` (characterization tests only) | `tooling` (build/lint/config wiring with no product behavior)
 
 ## Index
 | ID | Title | Kind | Type | Milestone | Risk | Depends on | Status |
@@ -16,21 +15,21 @@ Status also includes `characterize` (before `red`) for change/backfill subtasks.
 |---|---|---|---|---|
 | M1 | pending | | | |
 
-
 ## Regression runs
 Full suite (all levels, cache bypassed) at the end of every subtask. Durations in seconds.
 
 | Subtask | Date | Result | Unit | Integration | E2E | Unit (s) | Integration (s) | E2E (s) | Total wall clock (s) |
 |---|---|---|---|---|---|---|---|---|---|
+
 ---
 
 ## T01: <title>
-- **Kind:** new | change | backfill
+- **Kind:** new | change | backfill | tooling
 - **Type:** unit | integration | e2e
 - **Milestone:** M1
 - **Risk:** normal | high (<reason>)
 - **Depends on:** —
-- **Files (expected):** `src/...`, `tests/...`
+- **Files (expected):** `src/...`, `src/test/...`
 - **Description:** <what and why>
 
 **Acceptance criteria**

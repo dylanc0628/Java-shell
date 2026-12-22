@@ -1,0 +1,11 @@
+{
+  "name": "tdd-workflow",
+  "displayName": "TDD Multi-Agent Workflow",
+  "version": "1.0.0",
+  "description": "Strict red/green/refactor TDD multi-agent workflow (planner, tester, developer, analyzer, auditor, documentor) for plain Java + Gradle + PostgreSQL with human approval gates.",
+  "suggestedPrompts": [
+    "Show TDD project progress from SUBTASKS.md",
+    "Run the TDD loop for the next ready subtask",
+    "Adopt this existing Java + Gradle project into the TDD workflow"
+  ]
+}
