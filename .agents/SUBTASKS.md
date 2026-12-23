@@ -31,7 +31,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | done |
 | M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | done |
 | M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | done |
-| M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | pending |
+| M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | done |
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | pending |
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | pending |
 | M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | pending |
@@ -90,6 +90,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-03 | 2026-12-22 | pass | 50/50 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
 | M3-04 | 2026-12-22 | pass | 57/57 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
 | M3-05 | 2026-12-22 | pass | 71/71 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.1 |
+| M3-06 | 2026-12-22 | pass | 88/88 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.0 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -605,16 +606,16 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/command/TypeCommand.java`, `Builtins.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/command/TypeCommandTest.java`, `BuiltinsTest.java`
 
 **Acceptance criteria**
-- [ ] AC0: current `type` behavior pinned by M2-03.
-- [ ] AC1: `Builtins.BUILTIN_NAMES` is exactly `{exit, echo, type, pwd, cd}`; `lookup(name)` returns a command for each and empty for anything else (including `""` and `ECHO`).
-- [ ] AC2: `type <builtin>` → `<name> is a shell builtin`; on `PATH` (from the state's env) → `<name> is <absolute path>`; otherwise `<name>: not found`; all on `io.out()` (stream unchanged until M4-03).
-- [ ] AC3: the names `type` reports as builtins equal `BUILTIN_NAMES` (no second list); `Main` dispatches through `Builtins`.
+- [x] AC0: current `type` behavior pinned by M2-03.
+- [x] AC1: `Builtins.BUILTIN_NAMES` is exactly `{exit, echo, type, pwd, cd}`; `lookup(name)` returns a command for each and empty for anything else (including `""` and `ECHO`).
+- [x] AC2: `type <builtin>` → `<name> is a shell builtin`; on `PATH` (from the state's env) → `<name> is <absolute path>`; otherwise `<name>: not found`; all on `io.out()` (stream unchanged until M4-03).
+- [x] AC3: the names `type` reports as builtins equal `BUILTIN_NAMES` (no second list); `Main` dispatches through `Builtins`.
 
 **Notes / assumptions**
 - The no-argument crash stays (pinned by M2-03 AC6; fixed in M4-04).
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

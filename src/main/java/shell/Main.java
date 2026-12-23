@@ -3,12 +3,10 @@ package shell;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
-import shell.command.CdCommand;
+import shell.command.Builtins;
 import shell.command.Command;
-import shell.command.EchoCommand;
-import shell.command.ExitCommand;
-import shell.command.PwdCommand;
 import shell.parse.Tokenizer;
 
 // TODO: Redirection next
@@ -22,10 +20,7 @@ public class Main {
         try (Scanner scanner = new Scanner(System.in)) {
             ShellState state = new ShellState(Path.of(System.getProperty("user.dir")), System.getenv());
             Io io = new Io(System.in, System.out, System.err);
-            Command exitCommand = new ExitCommand();
-            Command echoCommand = new EchoCommand();
-            Command pwdCommand = new PwdCommand();
-            Command cdCommand = new CdCommand();
+            Builtins builtins = new Builtins();
 
             while (!state.exitRequested()) {
                 System.out.print("$ ");
@@ -33,47 +28,25 @@ public class Main {
                 List<String> arguments = Tokenizer.tokenize(scanner.nextLine());
                 // System.err.println(arguments);
 
-                switch (arguments.get(0)) {
-                    case "exit" -> exitCommand.run(arguments, state, io);
-
-                    case "echo" -> echoCommand.run(arguments, state, io);
-
-                    case "type" -> {
-                        if (arguments.get(1).equals("echo")
-                                || arguments.get(1).equals("exit")
-                                || arguments.get(1).equals("type")
-                                || arguments.get(1).equals("pwd")
-                                || arguments.get(1).equals("cd")) {
-                            System.out.println(arguments.get(1) + " is a shell builtin");
-                        } else {
-                            System.out.println(arguments.get(1)
-                                    + new PathResolver(System.getenv("PATH"))
-                                            .find(arguments.get(1))
-                                            .map(path -> " is " + path)
-                                            .orElse(": not found"));
-                        }
+                String commandName = arguments.get(0);
+                Optional<Command> builtin = builtins.lookup(commandName);
+                if (builtin.isPresent()) {
+                    builtin.get().run(arguments, state, io);
+                } else if (new PathResolver(System.getenv("PATH"))
+                        .find(commandName)
+                        .isPresent()) {
+                    try {
+                        ProcessBuilder pb = new ProcessBuilder(arguments);
+                        pb.directory(state.currentDir().toFile());
+                        pb.inheritIO();
+                        pb.start().waitFor();
+                    } catch (IOException e) {
+                        System.out.println(commandName + ": failed to execute");
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
                     }
-                    case "pwd" -> pwdCommand.run(arguments, state, io);
-
-                    case "cd" -> cdCommand.run(arguments, state, io);
-                    default -> {
-                        if (new PathResolver(System.getenv("PATH"))
-                                .find(arguments.get(0))
-                                .isPresent()) {
-                            try {
-                                ProcessBuilder pb = new ProcessBuilder(arguments);
-                                pb.directory(state.currentDir().toFile());
-                                pb.inheritIO();
-                                pb.start().waitFor();
-                            } catch (IOException e) {
-                                System.out.println(arguments.get(0) + ": failed to execute");
-                            } catch (InterruptedException e) {
-                                Thread.currentThread().interrupt();
-                            }
-                        } else {
-                            System.out.println(arguments.get(0) + ": command not found");
-                        }
-                    }
+                } else {
+                    System.out.println(commandName + ": command not found");
                 }
             }
         }
