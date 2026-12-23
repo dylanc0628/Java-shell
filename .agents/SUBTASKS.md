@@ -35,7 +35,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | done |
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | done |
 | M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | done |
-| M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | pending |
+| M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | done |
 | M4-01 | Blank lines re-prompt | change | unit | M4 | normal | M3-INT | pending |
 | M4-02 | EOF ends the shell with status 0 | change | unit | M4 | normal | M4-01 | pending |
 | M4-03 | Builtin and shell errors on stderr | change | unit | M4 | normal | M3-INT | pending |
@@ -66,7 +66,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 |---|---|---|---|---|
 | M1 | passed | 1/1 | 2/2 | 5/5 |
 | M2 | passed | 31/31 | 62/62 | 7/7 |
-| M3 | pending | | | |
+| M3 | passed | 103/103 | 85/85 | 7/7 |
 | M4 | pending | | | |
 | M5 | pending | | | |
 | M6 | pending | | | |
@@ -94,6 +94,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-07 | 2026-12-23 | pass | 94/94 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 6.3 |
 | M3-08 | 2026-12-23 | pass | 95/95 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 13.6 |
 | M3-09 | 2026-12-23 | pass | 103/103 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 12.2 |
+| M3-INT | 2026-12-23 | pass | 103/103 | 85/85 | 7/7 | 0.3 | 6.8 | 7.6 | 16.0 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -723,16 +724,16 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/integrationTest/java/shell/ShellWiringIT.java` (in-process `Shell` with real components)
 
 **Acceptance criteria**
-- [ ] AC1: dispatch and `type` agree: for every name in `BUILTIN_NAMES`, `type` says builtin, and a helper with the same name on `PATH` (writing a marker file) is never run.
-- [ ] AC2: `cd sub`, then `pwd` prints `sub`, and an external helper run next sees `sub` as its cwd.
-- [ ] AC3: with `PATH` from the `Shell`'s env, `type helper` reports the same path that execution uses.
-- [ ] AC4: `exit` ends `Shell.run` with status 0 and nothing after it runs.
-- [ ] AC5: every M2 integration test passes unchanged (tokenizer cases now in `TokenizerTest`), and no `TODO(M3)` suppression remains in `src/main`.
+- [x] AC1: dispatch and `type` agree: for every name in `BUILTIN_NAMES`, `type` says builtin, and a helper with the same name on `PATH` (writing a marker file) is never run.
+- [x] AC2: `cd sub`, then `pwd` prints `sub`, and an external helper run next sees `sub` as its cwd.
+- [x] AC3: with `PATH` from the `Shell`'s env, `type helper` reports the same path that execution uses.
+- [x] AC4: `exit` ends `Shell.run` with status 0 and nothing after it runs.
+- [x] AC5: every M2 integration test passes unchanged (tokenizer cases now in `TokenizerTest`), and no `TODO(M3)` suppression remains in `src/main`.
 
 **Notes / assumptions**
 - The approval summary should include a manual check of interactive programs (`vim`, `less`) through `installDist`, since `inheritIO` with a TTY can't be tested automatically.
 
-**Status:** pending
+**Status:** done
 **Attempts (current red test):** 0/3
 
 ---
