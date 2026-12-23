@@ -29,7 +29,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-01 | Extract `Tokenizer` | change | unit | M3 | normal | M2-INT | done |
 | M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | done |
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | done |
-| M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | pending |
+| M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | done |
 | M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | pending |
 | M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | pending |
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | pending |
@@ -88,6 +88,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-01 | 2026-12-01 | pass | 31/31 | 62/62 | 7/7 | 0.1 | 5.9 | 7.4 | 19.3 |
 | M3-02 | 2026-12-21 | pass | 46/46 | 69/69 | 7/7 | 0.1 | 6.0 | 7.3 | 24.9 |
 | M3-03 | 2026-12-22 | pass | 50/50 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
+| M3-04 | 2026-12-22 | pass | 57/57 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -559,14 +560,14 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/command/EchoCommand.java`, `PwdCommand.java`, `ExitCommand.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/command/EchoCommandTest.java`, `PwdCommandTest.java`, `ExitCommandTest.java`
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned by M2-02 (`exit`) and M2-03 (`echo`, `pwd`).
-- [ ] AC1: `echo` writes `args[1..]` joined by one space, plus `\n`, to `io.out()`; `[echo]` → `\n`; `[echo, a, "", b]` → `a  b\n`.
-- [ ] AC2: `pwd` writes `state.currentDir()` + `\n`; extra args are ignored.
-- [ ] AC3: `exit` calls `state.requestExit()`, writes nothing, ignores its arguments.
-- [ ] AC4: none of the three writes to `io.err()`; `Main` dispatches to them; M2 tests pass unchanged.
+- [x] AC0: current behavior pinned by M2-02 (`exit`) and M2-03 (`echo`, `pwd`).
+- [x] AC1: `echo` writes `args[1..]` joined by one space, plus `\n`, to `io.out()`; `[echo]` → `\n`; `[echo, a, "", b]` → `a  b\n`.
+- [x] AC2: `pwd` writes `state.currentDir()` + `\n`; extra args are ignored.
+- [x] AC3: `exit` calls `state.requestExit()`, writes nothing, ignores its arguments.
+- [x] AC4: none of the three writes to `io.err()`; `Main` dispatches to them; M2 tests pass unchanged.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
