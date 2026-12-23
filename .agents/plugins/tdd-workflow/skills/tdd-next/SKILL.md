@@ -20,7 +20,7 @@ Run or resume Phase 2 from `.agents/plugins/tdd-workflow/rules/AGENTS.md` for on
 Follow `.agents/plugins/tdd-workflow/rules/AGENTS.md`, reusing each role's subagent conversation within this subtask via `send_message` (except when escalating `Model` to `"Gemini Carbon (High)"` for `debug` or `fix` attempt `3/3`):
 
 - **`Kind: new` or `Kind: change`:**
-  1. `characterize` (`Kind: change` only) → `tester` (`Model="Gemini Neon (Medium)"`) pins AC0 current behavior (writes checkpoint report).
+  1. `characterize` (`Kind: change` only) → `tester` (`Model="Gemini Neon (Medium)"`) pins AC0 current behavior (writes checkpoint report). When AC0 is already pinned by existing tests, `tester` may verify AC0, write the characterize report, **and** write the first `red` test (or `Risk: normal` unit batch) in the same turn (stopping early only if an unpinned gap or failure is found).
   2. `red` (`tester`, `Model="Gemini Neon (Medium)"`) ⇄ `green` (`developer`, `Model="Gemini Helium (High)"`) → `verify` (`tester`):
      - **`Risk: normal` + `Type: unit`:** `tester` may batch all unmet unit ACs (one distinct test method per AC) in a single `red` pass → single `developer` `green` pass → `tester` unit `verify` (`gw.sh test`), plus a second batch if `Main` rewiring is separate.
      - **`Risk: high` (or integration/E2E):** strict 1-AC-at-a-time `red ⇄ green → verify`.
@@ -46,11 +46,11 @@ Present a concise approval summary with clickable links:
 - `analyzer` verdict and `auditor` verdict (if `Risk: high`)
 - Simplicity notes and open/advisory notes
 - Optional **Workflow tweak suggestions** (if you observed any time/token bottleneck during this subtask; wait for human confirmation before changing workflow files)
-- Ask whether any acceptance criterion should be added as a permanent rule in `.agents/INVARIANTS.md`.
+- Note any invariant you plan to add to `.agents/INVARIANTS.md` (using your own judgment, or noting none is needed).
 
 ## 4. Post-Approval Wrap of the Subtask (Once Human Approves)
-1. Append any human-confirmed invariants to `.agents/INVARIANTS.md` (and apply any workflow tweaks the human explicitly approved).
+1. Append any selected invariants to `.agents/INVARIANTS.md` (and apply any workflow tweaks the human explicitly approved).
 2. **Document** (`documentor`, `Model="flash"`): run **only** if the subtask changed user-visible behavior, CLI/build commands, documented suppressions, or user-facing public API (skip for `backfill`, `tooling`, and internal refactoring subtasks with no user-visible change).
-3. **Timed Regression** (`tester`, `Step: regression`): run `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest e2eTest` (Gradle input cache active; `--rerun-tasks` is reserved for milestone gates and wrap-up), timed. Append the row to `Regression runs` in `.agents/SUBTASKS.md`, mark the subtask `done`, and show the user the result, total wall-clock time, and the **full `Regression runs` table before committing** (flagging >25% regressions over comparable rows).
+3. **Timed Regression** (`tester`, `Step: regression`): if no source/test files changed since post-refactor `verify` **and** `Main`/installed runtime behavior was untouched, reuse the post-refactor XML pass counts directly without spawning another `tester` turn. Otherwise, run `.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest e2eTest` (Gradle input cache active; `--rerun-tasks` is reserved for milestone gates and wrap-up), timed. Append the row to `Regression runs` in `.agents/SUBTASKS.md`, mark the subtask `done`, and show the user the result, total wall-clock time, and the **full `Regression runs` table before committing** (flagging >25% regressions over comparable rows).
 4. **Milestone Gate** (if this completes every subtask in the milestone): run `tester` (`Step: gate`, `gw.sh test integrationTest e2eTest --rerun-tasks`, timed), run `documentor` for batched `backfill`/`tooling` CHANGELOG entries, and mark the milestone `passed` in `.agents/SUBTASKS.md`.
 5. **Commit** (Orchestrator): stage **only** this subtask's files by explicit path (never `git add -A` or `git add .`; exclude unrelated untracked files), commit with `Task <ID> finished` (or `Task <ID> finished, <M> gate passed`) + blank line + short bullet body (no AI attribution trailers), verify with `git log -1 --format=%B`, **never push**, mark all `update_steps` items `done`, and report the commit hash.

@@ -32,6 +32,7 @@ Pin what the existing code does **now**, before anyone changes it.
 2. Confirm each new test passes now, and prove it can fail (temporarily break its expectation, run to see failure, then restore).
 3. If current behavior looks like a bug, still pin what it actually does, mark it `// characterization: suspected bug` (and `@Tag("suspected-bug")` where used), and list it in your report.
 4. Write `.agents/reports/<ID>-characterize-tester[-<n>].md`.
+5. When the orchestrator requests a combined `characterize` + `red` pass on a `Kind: change` subtask whose AC0 is already pinned by existing tests, and you confirm zero gaps and all AC0 pins pass, proceed directly into `Step: red` in the same turn and include both the characterize report path and the `red` failure summary in your reply.
 
 ## Step: tooling (`Kind: tooling`) — *Writes checkpoint report*
 After the developer implements every AC:

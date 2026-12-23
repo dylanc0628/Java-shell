@@ -9,7 +9,7 @@
 set -euo pipefail
 
 if [ -w "${HOME}/.gradle" ]; then
-    exec ./gradlew --console=plain "$@"
+    exec ./gradlew --configuration-cache --console=plain "$@"
 fi
 
 export GRADLE_USER_HOME="/tmp/java-shell-gradle"
@@ -24,7 +24,7 @@ fi
 shopt -u nullglob
 
 if [ ${#dists[@]} -gt 0 ]; then
-    exec "${dists[0]}" --no-daemon --offline --console=plain "$@"
+    exec "${dists[0]}" --no-daemon --offline --configuration-cache --console=plain "$@"
 fi
 
-exec ./gradlew --no-daemon --offline --console=plain "$@"
+exec ./gradlew --no-daemon --offline --configuration-cache --console=plain "$@"

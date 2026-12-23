@@ -87,6 +87,7 @@ testing {
                 testTask {
                     val installDir = tasks.installDist.map { it.destinationDir }
                     dependsOn(tasks.installDist)
+                    inputs.dir(installDir).withPropertyName("shellInstallDir")
                     shouldRunAfter(tasks.test, testing.suites.named("integrationTest"))
                     jvmArgumentProviders.add(
                         CommandLineArgumentProvider {
