@@ -285,4 +285,103 @@ class PathLookupIT {
         assertThat(result.stderr()).isEmpty();
         assertThat(result.exitCode()).isZero();
     }
+
+    @Test
+    @Timeout(60)
+    void lookup_emptyEntry_typeAndExecBothUseLaterDir(@TempDir Path d2, @TempDir Path markers) throws IOException {
+        Path startMarker = markers.resolve("start.marker");
+        Path d2Marker = markers.resolve("d2.marker");
+        script(cwd, "tool", ": > '" + startMarker + "'");
+        Path d2Tool = script(d2, "tool", ": > '" + d2Marker + "'");
+
+        Result result = ShellProcess.run(cwd, path(":" + d2), "type tool\ntool\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ tool is " + d2Tool + "\n$ $ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
+        assertThat(d2Marker).exists();
+        assertThat(startMarker).doesNotExist();
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_relativeEntryAfterCd_typeAndExecBothUseStartDir(@TempDir Path markers) throws IOException {
+        Path startMarker = markers.resolve("start-rel.marker");
+        Path otherMarker = markers.resolve("other-rel.marker");
+        Path startRel = Files.createDirectory(cwd.resolve("rel"));
+        Path otherRel = Files.createDirectories(cwd.resolve("other").resolve("rel"));
+        script(startRel, "tool", ": > '" + startMarker + "'");
+        script(otherRel, "tool", ": > '" + otherMarker + "'");
+        Path startReal = cwd.toRealPath();
+
+        Result result = ShellProcess.run(cwd, path("rel"), "type tool\ncd other\ntype tool\ntool\nexit\n");
+
+        assertThat(result.stdout())
+                .isEqualTo("$ tool is " + startReal + "/rel/tool\n$ $ tool is " + startReal + "/rel/tool\n$ $ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
+        assertThat(startMarker).exists();
+        assertThat(otherMarker).doesNotExist();
+    }
+
+    @Test
+    @Timeout(60)
+    void lookup_badInterpreterInEarlierDir_typeReportsFirstAndExecFailsWithoutFallthrough(
+            @TempDir Path d1, @TempDir Path d2, @TempDir Path markers) throws IOException {
+        Path d2Marker = markers.resolve("d2.marker");
+        Path d1Tool = d1.resolve("tool");
+        Files.writeString(d1Tool, "#!/nonexistent/interp\n");
+        assertThat(d1Tool.toFile().setExecutable(true)).isTrue();
+        script(d2, "tool", ": > '" + d2Marker + "'");
+
+        Result result = ShellProcess.run(cwd, path(d1 + ":" + d2), "type tool\ntool\necho alive\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ tool is " + d1Tool + "\n$ tool: failed to execute\n$ alive\n$ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
+        assertThat(d2Marker).doesNotExist();
+    }
+
+    // characterization: suspected bug (interim until M4-06 replaces the handling of names with '/')
+    @Test
+    @Tag("suspected-bug")
+    @Timeout(60)
+    void lookup_slashName_typeAndExecBothUsePathDirEntry(@TempDir Path p, @TempDir Path markers) throws IOException {
+        Path pathDirMarker = markers.resolve("path-dir.marker");
+        Path startDirMarker = markers.resolve("start-dir.marker");
+        Path pathBin = Files.createDirectory(p.resolve("bin"));
+        Path startBin = Files.createDirectory(cwd.resolve("bin"));
+        Path pathTool = script(pathBin, "tool", ": > '" + pathDirMarker + "'");
+        script(startBin, "tool", ": > '" + startDirMarker + "'");
+
+        Result result = ShellProcess.run(cwd, path(p.toString()), "type bin/tool\nbin/tool\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ bin/tool is " + pathTool + "\n$ $ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
+        assertThat(pathDirMarker).exists();
+        assertThat(startDirMarker).doesNotExist();
+    }
+
+    // Linux only: ShellProcess clears the env, which selects an ASCII path encoding on Linux (not on macOS).
+    @Test
+    @EnabledOnOs(value = OS.LINUX, disabledReason = "cleared env gives an ASCII path encoding on Linux, not on macOS")
+    @Timeout(60)
+    void lookup_unrepresentablePathEntry_typeAndExecBothSkipEntry(@TempDir Path temp, @TempDir Path markers)
+            throws IOException {
+        Path deMarker = markers.resolve("de.marker");
+        Path d2Marker = markers.resolve("d2.marker");
+        Path deDir = Files.createDirectory(temp.resolve("d\u00e9"));
+        Path d2Dir = Files.createDirectory(temp.resolve("d2"));
+        script(deDir, "tool", ": > '" + deMarker + "'");
+        Path d2Tool = script(d2Dir, "tool", ": > '" + d2Marker + "'");
+
+        Result result = ShellProcess.run(cwd, path(deDir + ":" + d2Dir), "type tool\ntool\nexit\n");
+
+        assertThat(result.stdout()).isEqualTo("$ tool is " + d2Tool + "\n$ $ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
+        assertThat(d2Marker).exists();
+        assertThat(deMarker).doesNotExist();
+    }
 }

@@ -33,7 +33,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | done |
 | M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | done |
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | done |
-| M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | pending |
+| M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | done |
 | M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | pending |
 | M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | pending |
 | M4-01 | Blank lines re-prompt | change | unit | M4 | normal | M3-INT | pending |
@@ -92,6 +92,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-05 | 2026-12-22 | pass | 71/71 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.1 |
 | M3-06 | 2026-12-22 | pass | 88/88 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.0 |
 | M3-07 | 2026-12-23 | pass | 94/94 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 6.3 |
+| M3-08 | 2026-12-23 | pass | 95/95 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 13.6 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -649,28 +650,28 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/exec/Executor.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/exec/ExecutorTest.java` (builtin dispatch, captured `Io`), `src/integrationTest/java/shell/exec/ExecutorIT.java` (real helpers), `src/integrationTest/java/shell/PathLookupIT.java` (AC0b pins, updated by AC8)
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned by M2-03, M2-05 and M2-06.
-- [ ] AC0b: the current `type`-vs-execution divergence is pinned at process level in `PathLookupIT` (`ShellProcess`, `@Tag("suspected-bug")`, `characterization: suspected bug`); the tests pass before the change. Each helper `tool` writes a distinct marker file. "Pin what is observed" applies to (iii)-(v); the expected values below come from the JDK source.
+- [x] AC0: current behavior pinned by M2-03, M2-05 and M2-06.
+- [x] AC0b: the current `type`-vs-execution divergence is pinned at process level in `PathLookupIT` (`ShellProcess`, `@Tag("suspected-bug")`, `characterization: suspected bug`); the tests pass before the change. Each helper `tool` writes a distinct marker file. "Pin what is observed" applies to (iii)-(v); the expected values below come from the JDK source.
   - (i) empty entry: `PATH=":<d2>"`, `tool` in the shell's start dir and in `<d2>` → `type tool` prints `<d2>/tool`; `tool` runs the start-dir copy.
   - (ii) relative entry after `cd`: start dir `S`, `PATH="rel"`, `S/rel/tool` and `S/other/rel/tool` → `type tool` prints `S/rel/tool` before and after `cd other`; after `cd other`, `tool` runs `S/other/rel/tool`.
   - (iii) start failure falls through: `PATH="<d1>:<d2>"`, `<d1>/tool` has `#!/nonexistent/interp`, `<d2>/tool` works → `type tool` prints `<d1>/tool`; `tool` (expected) runs `<d2>/tool` and prints no `failed to execute`.
   - (iv) name with `/` joined to a `PATH` entry (M2-05 AC5 mechanics): `PATH="<p>"`, `<p>/bin/tool` and a decoy `<start dir>/bin/tool` → `type bin/tool` prints `<p>/bin/tool`; `bin/tool` (expected) runs the start-dir decoy.
   - (v) Linux only (`@EnabledOnOs(OS.LINUX)` + why-comment; the cleared env gives an ASCII path encoding there, not on macOS): `PATH="<T>/dé:<T>/d2"`, `tool` in both → `type tool` prints `<T>/d2/tool` (M3-02 rule: unrepresentable → no match); `tool` (expected) runs the `dé` copy.
   - These pins are updated to the AC8 behavior in this subtask (not deleted), and the change is listed in the approval summary.
-- [ ] AC1: a builtin name runs the `Builtins` command with the full args and the given `Io`.
-- [ ] AC2: an external command found on the state's `PATH` runs with the exact args in `state.currentDir()`, and `execute` returns only after it finished (the helper writes its args and `pwd` to a file; the file is complete when `execute` returns).
-- [ ] AC3: `PATH` comes from `ShellState`, not `System.getenv`: a state whose `PATH` holds a temp bin runs that helper.
-- [ ] AC4: the child's environment equals the state's environment.
-- [ ] AC5: not found → `<cmd>: command not found` on `io.out()`; start failure (bad interpreter) → `<cmd>: failed to execute` on `io.out()` (streams unchanged until M4-03).
-- [ ] AC6: if the calling thread is interrupted while waiting, `execute` returns with the interrupt flag still set.
-- [ ] AC7: externals keep `inheritIO`; `Main` runs commands only through `Executor`; M2-06 passes unchanged.
-- [ ] AC8: `type` and execution resolve the same file. For a non-builtin name, `Executor` calls `PathResolver` once, with the state's `PATH`, and starts the returned absolute path (its `toString()`, byte-identical to what `type` prints) as the program. There is no second lookup: not by name in the JDK, and not via `System.getenv("PATH")`. The AC0b pins become:
+- [x] AC1: a builtin name runs the `Builtins` command with the full args and the given `Io`.
+- [x] AC2: an external command found on the state's `PATH` runs with the exact args in `state.currentDir()`, and `execute` returns only after it finished (the helper writes its args and `pwd` to a file; the file is complete when `execute` returns).
+- [x] AC3: `PATH` comes from `ShellState`, not `System.getenv`: a state whose `PATH` holds a temp bin runs that helper.
+- [x] AC4: the child's environment equals the state's environment.
+- [x] AC5: not found → `<cmd>: command not found` on `io.out()`; start failure (bad interpreter) → `<cmd>: failed to execute` on `io.out()` (streams unchanged until M4-03).
+- [x] AC6: if the calling thread is interrupted while waiting, `execute` returns with the interrupt flag still set.
+- [x] AC7: externals keep `inheritIO`; `Main` runs commands only through `Executor`; M2-06 passes unchanged.
+- [x] AC8: `type` and execution resolve the same file. For a non-builtin name, `Executor` calls `PathResolver` once, with the state's `PATH`, and starts the returned absolute path (its `toString()`, byte-identical to what `type` prints) as the program. There is no second lookup: not by name in the JDK, and not via `System.getenv("PATH")`. The AC0b pins become:
   - (i) `tool` runs `<d2>/tool`; the start-dir marker is absent (empty entries keep resolving against `/`, M3-02 AC4; an empty `PATH` entry never runs a copy from the current directory).
   - (ii) after `cd other`, `type tool` prints `S/rel/tool` and `tool` runs `S/rel/tool`; the `S/other/rel` marker is absent (relative `PATH` entries resolve against the JVM start dir `user.dir` for both `type` and exec).
   - (iii) `tool: failed to execute` on `io.out()` (stream unchanged until M4-03; no fallthrough to a later directory); the `<d2>` marker is absent; the shell continues.
   - (iv) `bin/tool` runs `<p>/bin/tool`; the start-dir decoy marker is absent (interim until M4-06 replaces the handling of names with `/`).
   - (v) `tool` runs `<T>/d2/tool`; the `dé` marker is absent.
-- [ ] AC9: the child's `argv[0]` (a script's `$0`) is that same absolute path string; `argv[1..]` stay exactly as typed (AC2). Test: a helper script writes `$0` to a file, and it equals the path `type` printed for the same name and the same state.
+- [x] AC9: the child's `argv[0]` (a script's `$0`) is that same absolute path string; `argv[1..]` stay exactly as typed (AC2). Test: a helper script writes `$0` to a file, and it equals the path `type` printed for the same name and the same state.
 
 **Notes / assumptions**
 - `inheritIO` output can't be captured in-process; ITs use helpers that write files.
@@ -684,8 +685,8 @@ These apply to every subtask below; individual subtasks only add to them.
 - In-process `ExecutorIT` resolves relative `PATH` entries against the Gradle worker's cwd (the JVM start dir), so (ii) is tested only at process level, in `PathLookupIT`.
 - Human spec revision approval (2026-12-01, Q1–Q5): **M3-08 spec revision approved.** Q1: relative `PATH` entries resolve against the JVM start dir (`user.dir`) for both `type` and exec (`PathResolver` gets no base-dir parameter; AC8(ii) runs `S/rel/tool`). Q2: accepted the absolute path as `argv[0]`/`$0` (AC9). Q3: confirmed an empty `PATH` entry never runs a copy from the current directory (AC8(i)). Q4: confirmed a start failure prints `<cmd>: failed to execute` with no fallthrough to a later directory (AC8(iii)). Q5: `M3-08` approved with these answers, and `M4-06` updated accordingly.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

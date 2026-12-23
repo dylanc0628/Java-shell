@@ -99,6 +99,12 @@ All notable changes to this project are documented here. The format follows
   - A candidate whose path the path encoding cannot represent is skipped, and the search continues. It used to match
     a `?`-substituted file with a different name.
   Pinned by `PathLookupIT` and `PathResolverTest`. Javadoc documents the lookup contract.
+- External command execution (`shell.exec.Executor`, wired into `shell.Main`) now resolves non-builtin commands once
+  through `PathResolver` using `ShellState`'s `PATH` and starts the resolved absolute path directly instead of letting
+  `ProcessBuilder` search `PATH` a second time. Execution now matches `type` for empty `PATH` entries, relative `PATH`
+  entries after `cd`, bad-interpreter scripts (fails with `<cmd>: failed to execute` without falling through to later
+  `PATH` entries), and unrepresentable `PATH` entries; child `argv[0]` (`$0`) is the resolved absolute path. Pinned by
+  `ExecutorTest`, `ExecutorIT`, and `PathLookupIT`.
 
 ### Known issues
 - Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`

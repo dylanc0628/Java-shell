@@ -1,6 +1,7 @@
 package shell;
 
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -48,6 +49,18 @@ public final class ShellState {
      */
     public void changeDir(Path dir) {
         this.currentDir = dir;
+    }
+
+    /**
+     * Returns an unmodifiable view of the shell's copied environment map.
+     *
+     * <p>Subsequent mutations to the map passed to {@link #ShellState(Path, Map)} are not reflected in the returned
+     * view, and mutating the returned map throws {@link UnsupportedOperationException}.
+     *
+     * @return an unmodifiable map of environment variables for this shell state
+     */
+    public Map<String, String> env() {
+        return Collections.unmodifiableMap(env);
     }
 
     /**
