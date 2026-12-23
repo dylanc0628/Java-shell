@@ -104,17 +104,56 @@ class ShellTest {
     }
 
     @Test
-    void run_emptyLine_propagatesIndexOutOfBoundsException() throws IOException {
+    void run_emptyLine_printsNothingAndReprompts() throws IOException {
         ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
         ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
-        try (InputStream in = new ByteArrayInputStream("\n".getBytes(StandardCharsets.UTF_8));
+        try (InputStream in = new ByteArrayInputStream("\necho a\nexit\n".getBytes(StandardCharsets.UTF_8));
                 PrintStream out = new PrintStream(outBytes, false, StandardCharsets.UTF_8);
                 PrintStream err = new PrintStream(errBytes, false, StandardCharsets.UTF_8)) {
             Shell shell =
                     new Shell(new ShellState(WORK_DIR, Map.of()), new Io(in, out, err), new Executor(new Builtins()));
 
-            assertThatThrownBy(shell::run).isInstanceOf(IndexOutOfBoundsException.class);
-            assertThat(outBytes.toString(StandardCharsets.UTF_8)).isEqualTo("$ ");
+            int status = shell.run();
+
+            assertThat(status).isZero();
+            assertThat(outBytes.toString(StandardCharsets.UTF_8)).isEqualTo("$ $ a\n$ ");
+            assertThat(errBytes.toString(StandardCharsets.UTF_8)).isEmpty();
+        }
+    }
+
+    @Test
+    void run_whitespaceOnlyLine_printsNothingAndReprompts() throws IOException {
+        ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
+        ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
+        try (InputStream in = new ByteArrayInputStream("   \t \necho a\nexit\n".getBytes(StandardCharsets.UTF_8));
+                PrintStream out = new PrintStream(outBytes, false, StandardCharsets.UTF_8);
+                PrintStream err = new PrintStream(errBytes, false, StandardCharsets.UTF_8)) {
+            Shell shell =
+                    new Shell(new ShellState(WORK_DIR, Map.of()), new Io(in, out, err), new Executor(new Builtins()));
+
+            int status = shell.run();
+
+            assertThat(status).isZero();
+            assertThat(outBytes.toString(StandardCharsets.UTF_8)).isEqualTo("$ $ a\n$ ");
+            assertThat(errBytes.toString(StandardCharsets.UTF_8)).isEmpty();
+        }
+    }
+
+    @Test
+    void run_quotedEmptyCommand_reachesExecutorAndReportsNotFound() throws IOException {
+        ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
+        ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
+        try (InputStream in = new ByteArrayInputStream("''\nexit\n".getBytes(StandardCharsets.UTF_8));
+                PrintStream out = new PrintStream(outBytes, false, StandardCharsets.UTF_8);
+                PrintStream err = new PrintStream(errBytes, false, StandardCharsets.UTF_8)) {
+            Shell shell =
+                    new Shell(new ShellState(WORK_DIR, Map.of()), new Io(in, out, err), new Executor(new Builtins()));
+
+            int status = shell.run();
+
+            assertThat(status).isZero();
+            assertThat(outBytes.toString(StandardCharsets.UTF_8)).isEqualTo("$ : command not found\n$ ");
+            assertThat(errBytes.toString(StandardCharsets.UTF_8)).isEmpty();
         }
     }
 

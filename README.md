@@ -106,9 +106,9 @@ bash src/test/smoke/baseline-smoke.sh "$PWD/build/install/java-shell/bin/java-sh
 # prints PASS/FAIL per case and "ALL PASS"; exit 0 when every case matches
 ```
 
-The four error cases (empty line, `cd` and `type` with no argument, EOF without `exit`) pin behavior that is currently
-a crash (an uncaught exception with exit code 1). These are known bugs, not intended behavior. They are scheduled to be
-fixed in a later milestone.
+The four error cases (empty line, `cd` and `type` with no argument, EOF without `exit`) pinned the original M1 crash
+behavior (uncaught exception with exit code 1); empty lines now re-prompt cleanly, while the remaining cases are
+scheduled to be fixed in M4.
 
 ## Format
 

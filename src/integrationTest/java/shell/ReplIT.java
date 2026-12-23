@@ -69,28 +69,24 @@ class ReplIT {
         assertThat(result.stdout()).isEqualTo("$ ");
     }
 
-    // characterization: suspected bug
     @Test
-    @Tag("suspected-bug")
     @Timeout(60)
     void repl_emptyLine_crashesWithIndexOutOfBounds() {
-        Result result = ShellProcess.run(cwd, BASIC_ENV, "\n");
+        Result result = ShellProcess.run(cwd, BASIC_ENV, "\necho a\nexit\n");
 
-        assertThat(result.stderr()).contains("IndexOutOfBoundsException");
-        assertThat(result.exitCode()).isEqualTo(1);
-        assertThat(result.stdout()).isEqualTo("$ ");
+        assertThat(result.stdout()).isEqualTo("$ $ a\n$ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
     }
 
-    // characterization: suspected bug
     @Test
-    @Tag("suspected-bug")
     @Timeout(60)
     void repl_whitespaceOnlyLine_crashesWithIndexOutOfBounds() {
-        Result result = ShellProcess.run(cwd, BASIC_ENV, "   \t \n");
+        Result result = ShellProcess.run(cwd, BASIC_ENV, "   \t \necho a\nexit\n");
 
-        assertThat(result.stderr()).contains("IndexOutOfBoundsException");
-        assertThat(result.exitCode()).isEqualTo(1);
-        assertThat(result.stdout()).isEqualTo("$ ");
+        assertThat(result.stdout()).isEqualTo("$ $ a\n$ ");
+        assertThat(result.stderr()).isEmpty();
+        assertThat(result.exitCode()).isZero();
     }
 
     // characterization: suspected bug

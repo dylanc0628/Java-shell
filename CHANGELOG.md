@@ -106,10 +106,14 @@ All notable changes to this project are documented here. The format follows
   `PATH` entries), and unrepresentable `PATH` entries; child `argv[0]` (`$0`) is the resolved absolute path. Pinned by
   `ExecutorTest`, `ExecutorIT`, and `PathLookupIT`.
 
+### Fixed
+- Empty and whitespace-only input lines in the REPL (`shell.Shell`) now re-prompt cleanly without output instead of
+  crashing with `IndexOutOfBoundsException` (exit code 1). Quoted empty words such as `''` still dispatch to the
+  executor.
+
 ### Known issues
-- Empty line, `cd` with no argument, and `type` with no argument throw an uncaught `IndexOutOfBoundsException`
-  (exit code 1). EOF without `exit` throws an uncaught `NoSuchElementException` (exit code 1). Pinned by the smoke
-  script; scheduled for fixing in M4.
+- `cd` with no argument and `type` with no argument throw an uncaught `IndexOutOfBoundsException` (exit code 1). EOF
+  without `exit` throws an uncaught `NoSuchElementException` (exit code 1). Scheduled for fixing in M4.
 - `cd ~` with `HOME` unset throws an uncaught `NullPointerException` (exit code 1), and `cd ~/x` with `HOME` unset
   reports the path `null/x`. Pinned by `CdIT`; scheduled for fixing in M4-05.
 - Command names containing `/` are joined to each `PATH` directory: `./hello` and `/bin/sh` report `not found` unless

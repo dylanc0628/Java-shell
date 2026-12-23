@@ -36,7 +36,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | done |
 | M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | done |
 | M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | done |
-| M4-01 | Blank lines re-prompt | change | unit | M4 | normal | M3-INT | pending |
+| M4-01 | Blank lines re-prompt | change | unit | M4 | normal | M3-INT | done |
 | M4-02 | EOF ends the shell with status 0 | change | unit | M4 | normal | M4-01 | pending |
 | M4-03 | Builtin and shell errors on stderr | change | unit | M4 | normal | M3-INT | pending |
 | M4-04 | `type` with no argument | change | unit | M4 | normal | M3-INT | pending |
@@ -95,6 +95,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-08 | 2026-12-23 | pass | 95/95 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 13.6 |
 | M3-09 | 2026-12-23 | pass | 103/103 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 12.2 |
 | M3-INT | 2026-12-23 | pass | 103/103 | 85/85 | 7/7 | 0.3 | 6.8 | 7.6 | 16.0 |
+| M4-01 | 2026-12-23 | pass | 105/105 | 85/85 | 7/7 | 0.0 | 0.0 | 7.4 | 12.4 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -747,14 +748,14 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/Shell.java`; tests: `src/test/java/shell/ShellTest.java`, `src/integrationTest/java/shell/ReplIT.java` (update pins)
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned by M2-02 AC3/AC4 (crash).
-- [ ] AC1: an empty line prints nothing and the shell prompts again: `\necho a\nexit\n` → stdout `$ $ a\n$ `, stderr empty.
-- [ ] AC2: a line of only spaces and tabs behaves the same.
-- [ ] AC3: a line that tokenizes to `[""]` (`''`) is not blank: it still reaches the executor (`: command not found`).
-- [ ] AC4: the M2 suspected-bug pins for empty/blank lines are updated to the new behavior (not deleted), and the change is listed in the approval summary.
+- [x] AC0: current behavior pinned by M2-02 AC3/AC4 (crash).
+- [x] AC1: an empty line prints nothing and the shell prompts again: `\necho a\nexit\n` → stdout `$ $ a\n$ `, stderr empty.
+- [x] AC2: a line of only spaces and tabs behaves the same.
+- [x] AC3: a line that tokenizes to `[""]` (`''`) is not blank: it still reaches the executor (`: command not found`).
+- [x] AC4: the M2 suspected-bug pins for empty/blank lines are updated to the new behavior (not deleted), and the change is listed in the approval summary.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
