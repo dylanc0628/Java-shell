@@ -34,7 +34,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | done |
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | done |
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | done |
-| M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | pending |
+| M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | done |
 | M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | pending |
 | M4-01 | Blank lines re-prompt | change | unit | M4 | normal | M3-INT | pending |
 | M4-02 | EOF ends the shell with status 0 | change | unit | M4 | normal | M4-01 | pending |
@@ -93,6 +93,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-06 | 2026-12-22 | pass | 88/88 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.0 |
 | M3-07 | 2026-12-23 | pass | 94/94 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 6.3 |
 | M3-08 | 2026-12-23 | pass | 95/95 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 13.6 |
+| M3-09 | 2026-12-23 | pass | 103/103 | 81/81 | 7/7 | 0.0 | 0.0 | 7.4 | 12.2 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -699,17 +700,17 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/Shell.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/ShellTest.java`
 
 **Acceptance criteria**
-- [ ] AC0: current loop behavior pinned by M2-02 and all M2 integration tests.
-- [ ] AC1: a `Shell` with input `echo a\nexit\n` writes `$ a\n$ ` to `io.out()` and returns status 0; the prompt is flushed before each read.
-- [ ] AC2: lines after `exit` aren't executed.
-- [ ] AC3: `Main` only wires `System.in/out/err`, `System.getenv()` and `user.dir` into `Shell` and turns its status into the process exit status; it has no REPL, dispatch or builtin logic.
-- [ ] AC4: the M1 `DefaultCharset` suppression is removed; input is read with an explicit UTF-8 charset (the JDK 25 default, so behavior is unchanged).
+- [x] AC0: current loop behavior pinned by M2-02 and all M2 integration tests.
+- [x] AC1: a `Shell` with input `echo a\nexit\n` writes `$ a\n$ ` to `io.out()` and returns status 0; the prompt is flushed before each read.
+- [x] AC2: lines after `exit` aren't executed.
+- [x] AC3: `Main` only wires `System.in/out/err`, `System.getenv()` and `user.dir` into `Shell` and turns its status into the process exit status; it has no REPL, dispatch or builtin logic.
+- [x] AC4: the M1 `DefaultCharset` suppression is removed; input is read with an explicit UTF-8 charset (the JDK 25 default, so behavior is unchanged).
 
 **Notes / assumptions**
 - Crashes on empty lines and EOF still propagate (pinned; fixed in M4-01/M4-02).
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
