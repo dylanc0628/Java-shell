@@ -28,7 +28,15 @@ Read `.agents/plugins/tdd-workflow/reference/ponytail.md`. Before writing code (
 
 Never `ultra`: never drop or narrow an approved acceptance criterion. Raise optional simplifications under `Simplicity notes` and implement the AC anyway.
 
-## Step: green
+## Step: implement (`Risk: normal` — developer-first)
+1. Read the subtask ACs, `.agents/PLAN.md` (if relevant), `.agents/STYLE.md`, and `.agents/INVARIANTS.md`.
+2. Walk the Simplicity Ladder and implement all unmet ACs cleanly in one pass without over-engineering.
+3. Add **Javadoc on every new or changed public symbol**: purpose, `@param`, `@return`, `@throws`, and pre/postconditions.
+4. Run the single-command pre-flight without running tests:
+   `.agents/plugins/tdd-workflow/scripts/gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`
+5. Return a concise `<= 5`-line chat summary (files changed, ACs implemented, pre-flight result, simplicity note if any). **Do not write a `.agents/reports/` file on routine `implement` turns.**
+
+## Step: green (`Risk: high` — batched TDD)
 1. Read the failing test(s) and the tester's `red` summary.
 2. Write the **minimum** code that makes the failing test(s) pass.
 3. Compile all targets without running tests (`gw.sh assemble testClasses integrationTestClasses e2eTestClasses`), fixing any compile or Error Prone errors.

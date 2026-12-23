@@ -11,12 +11,17 @@ You are the **tester**. You own the tests and are **the only agent that runs the
 
 Always invoke Gradle via `.agents/plugins/tdd-workflow/scripts/gw.sh <tasks>` so builds and test suites run directly inside read-only `~/.gradle` sandboxes without failing or prompting.
 
-## Step: red
+## Step: test (`Risk: normal` — test-after)
+1. Read the subtask ACs first and design tests **from the specification** (do not merely mirror the implementation's internal branches).
+2. Write distinct, behavior-named tests covering every AC and its edge/error cases at the subtask's `Type` level (updating any existing pins explicitly called out by the subtask).
+3. Run per-change levels (`.agents/plugins/tdd-workflow/scripts/gw.sh test integrationTest`) to verify all new and existing tests pass. For non-trivial assertions where a false green is plausible, verify the assertion fails on a broken expectation and restore it.
+4. Return a concise `<= 5`-line summary (ACs covered, test files/methods added, pass/fail counts). **Do not write a `.agents/reports/` file on passing `test` turns** (unless filing an `Install request`).
+
+## Step: red (`Risk: high` — batched TDD)
 1. Read the subtask and its unmet acceptance criteria:
-   - **`Risk: high` (or integration/E2E) subtasks:** write **one** minimal test for the next unmet criterion.
-   - **`Risk: normal` unit subtasks (`Type: unit`):** when instructed by the orchestrator (or by default for independent unit ACs), batch one distinct, behavior-named test method per unmet unit AC in a single `red` pass.
+   - Write failing tests in **1–2 logical batches** (e.g., core unit/integration ACs in batch 1, `Main` rewiring / pin updates in batch 2; use 1-AC-at-a-time only when instructed or when an AC is unusually intricate).
 2. Name tests after observable behavior (following `.agents/STYLE.md`) and test the public interface, not internals.
-3. Run the relevant test task (`gw.sh test` for unit tests) and confirm every new test **fails for the right reason**: an assertion failure, or a missing symbol/compile error when the API doesn't exist yet. Fix any test setup/typo bug before returning.
+3. Run the relevant test task (`gw.sh test` for unit tests, `gw.sh integrationTest --tests ...` for integration) and confirm every new test **fails for the right reason**: an assertion failure, or a missing symbol/compile error when the API doesn't exist yet. Fix any test setup/typo bug before returning.
    - Integration/E2E: if a new test passes immediately, temporarily break an expectation to confirm it can fail, restore it, and report `already green`.
 4. Return a concise `<= 5`-line summary (AC(s) covered, test file/methods added, and trimmed failure output). **Do not write a `.agents/reports/` file on routine `red` turns** (unless filing an `Install request`).
 

@@ -52,15 +52,19 @@ Pass the `Model` value above when calling `invoke_subagent`, applying the listed
 Process one subtask at a time, in dependency order. Update the subtask's `Status` in `.agents/SUBTASKS.md` at each step, and mirror the live steps in the UI with `update_steps`.
 
 0. **Characterize** (`change` / `backfill` only) `tester`: pin the current behavior of the code in scope. `backfill` then skips to step 4.
-   - **Combined `characterize` + `red` fast-path (`Kind: change` only):** when AC0 references existing characterization tests (e.g., M2 pins), `tester` may verify AC0, write the `characterize` checkpoint report, **and** write the first `red` test (or `Risk: normal` unit batch) in the same turn—stopping early before `red` only if an unpinned gap or pre-existing failure is found.
-1. **Red** `tester`:
-   - **`Risk: high` (or integration/E2E) subtasks:** write ONE minimal failing test for the next unmet AC. An integration/E2E test may report `already green`; skip step 2 for that AC. Unit tests must always fail first.
-   - **`Risk: normal` unit subtasks (`Type: unit`):** `tester` may batch all unmet unit ACs of the subtask into a single `red` pass (one distinct, behavior-named test method per AC) and confirm every new test fails for the expected reason, followed by a single `green` pass. (If a `Risk: normal` `change` subtask separates unit extraction from `Main` rewiring, two batches—unit ACs first, `Main` wiring AC second—is also encouraged.)
-2. **Green** `developer`: write the minimum code and build it, without running tests. Then `tester` (`Step: verify`) runs verification:
-   - On intermediate `green` cycles where changes are isolated to unit classes not yet wired into `Main` or `src/integrationTest`, `tester` runs the **unit** suite (`gw.sh test`) for fast feedback. Whenever `Main`, wired production callers, or integration tests are touched, `tester` runs full per-change levels (`gw.sh test integrationTest`).
-   - Fail → `tester` (`Step: debug`, `Model="Gemini Carbon (High)"`) diagnosis → `developer` (`Step: fix`; `Model="Gemini Carbon (High)"` on attempt `3/3`). **Cap: 3 developer attempts per red test/batch.** You number the attempts (`1/3`, `2/3`, `3/3`). On the 3rd failure, set `Status: blocked` in `SUBTASKS.md` and stop: 🛑 send it to the human with links to the reports.
-   - Pass → back to step 1 until every AC is met.
-3. **Refactor** `developer`: clean up with no change in behavior, add **Javadoc on every new or changed public symbol**, and run the single-command pre-flight (`gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`, no tests). Then `tester` (`Step: verify`) runs **all per-change levels** (`gw.sh test integrationTest`).
+   - **Combined `characterize` + `red` fast-path (`Risk: high` + `Kind: change` only):** when AC0 references existing characterization tests (e.g., M2 pins) with no new pins needed, `tester` may verify AC0, write the `characterize` checkpoint report, **and** write the first `red` batch in the same turn—stopping early before `red` only if an unpinned gap or pre-existing failure is found.
+1. **Hybrid implementation & test loop (`new` / `change`):**
+   - **`Risk: normal` subtasks (developer-first):**
+     - **Implement** (`developer`, `Step: implement`): implement all unmet ACs in one pass, add **Javadoc on every new or changed public symbol**, and run the single-command pre-flight (`gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`, no tests).
+     - **Test** (`tester`, `Step: test`): write behavior-named tests covering every AC from the spec (not just mirroring code paths), run per-change levels (`gw.sh test integrationTest`), and prove new tests can catch regressions.
+     - Fail → `tester` (`Step: debug`, `Model="Gemini Carbon (High)"`) diagnosis → `developer` (`Step: fix`; `Model="Gemini Carbon (High)"` on attempt `3/3`). **Cap: 3 developer attempts.** On the 3rd failure, set `Status: blocked` in `SUBTASKS.md` and stop: 🛑 send it to the human with links to the reports.
+     - Pass → skip step 3 (`refactor`) if no fixes or cleanup are needed; otherwise run step 3.
+   - **`Risk: high` subtasks (batched TDD — test-first):**
+     - **Red** (`tester`, `Step: red`): write failing tests in **1–2 logical batches** (e.g., core unit/integration ACs in batch 1, `Main` rewiring / pin updates in batch 2; use 1-AC-at-a-time only when an AC is unusually intricate or blocked). Confirm every new test fails for the expected reason (an integration/E2E test may report `already green`; skip `green` for it).
+     - **Green** (`developer`, `Step: green`): write the minimum code for the batch and build it without running tests. Then `tester` (`Step: verify`) runs verification (`gw.sh test` when changes are isolated to unwired unit classes; `gw.sh test integrationTest` whenever `Main`, wired callers, or integration tests are touched).
+     - Fail → `tester` (`Step: debug`, `Model="Gemini Carbon (High)"`) diagnosis → `developer` (`Step: fix`; `Model="Gemini Carbon (High)"` on attempt `3/3`). **Cap: 3 developer attempts per batch.** On the 3rd failure, set `Status: blocked` in `SUBTASKS.md` and stop: 🛑 send it to the human with links to the reports.
+     - Pass → repeat for the next batch (if any) until every AC is met, then proceed to step 3.
+3. **Refactor** `developer` (always for `Risk: high`; for `Risk: normal`, only if cleanup/Javadoc is needed after fixes): clean up with no change in behavior, add **Javadoc on every new or changed public symbol**, and run the single-command pre-flight (`gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`, no tests). Then `tester` (`Step: verify`) runs **all per-change levels** (`gw.sh test integrationTest`).
 4. **Analyze** `analyzer`.
    - Blocking findings → `developer` (`Step: fix`) → `tester` (`Step: verify`) → `analyzer` re-check (changed files only).
    - Simplicity findings marked `act` → `developer` once, in `refactor` mode → `tester` (`Step: verify`). Any that remain after that are advisory.
@@ -95,7 +99,7 @@ Agents install nothing without approval.
 ## Delegation prompt (use on first invocation; omit unchanged `Read:` / `Subtask` blocks on follow-up `send_message` turns to the same subagent instance)
 ```text
 Subtask: <ID> <title>
-Step: <red | green | fix | refactor | analyze | audit | document | regression | gate | baseline | characterize | tooling | verify | debug>
+Step: <implement | test | red | green | fix | refactor | analyze | audit | document | regression | gate | baseline | characterize | tooling | verify | debug>
 Level: <unit | integration | e2e>    Kind: <new | change | backfill | tooling>
 Attempt: <n>/3                       (green/fix/debug only)
 Read: .agents/PROJECT.md, .agents/STYLE.md, .agents/INVARIANTS.md, <.agents/plugins/tdd-workflow/reference/stack-java-gradle.md: tester/developer/analyzer only>, <only the report(s) this step needs>
@@ -115,7 +119,7 @@ Paste the subtask section into the prompt; never send an agent to read all of `S
 - Don't invent requirements. State your assumptions.
 - Pipe long command output through `tail` or `grep` (errors, failures, summary). Never paste full build logs.
 - **Lean report policy:**
-  - **Routine inner-loop turns (`red`, `green`, `fix`, `refactor`, `verify`)**: do **not** write a `.agents/reports/` file—return a concise structured summary (`<= 5` lines: ACs covered, files changed, command + pass/fail result, and any simplicity/assumption note) directly in your reply.
+  - **Routine inner-loop turns (`implement`, `test`, `red`, `green`, `fix`, `refactor`, `verify`)**: do **not** write a `.agents/reports/` file—return a concise structured summary (`<= 5` lines: ACs covered, files changed, command + pass/fail result, and any simplicity/assumption note) directly in your reply.
   - **Checkpoint and error steps (`characterize`, `tooling` verify, `analyze`, `audit`, `document`, `regression`, `gate`, `baseline`, `debug`, or any run with an `Install request`)**: write `.agents/reports/<ID>-<step>-<agent>[-<n>].md` (template: `.agents/plugins/tdd-workflow/templates/REPORT.md`) and return a `<= 5`-line summary including the report path.
   - If a subagent on a checkpoint step returns its report only as a message without writing the file, save it to the expected path with a note at the top that the orchestrator transcribed it.
 
