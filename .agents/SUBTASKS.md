@@ -32,7 +32,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | done |
 | M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | done |
 | M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | done |
-| M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | pending |
+| M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | done |
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | pending |
 | M3-09 | `Shell` REPL + thin `Main` | change | unit | M3 | normal | M3-08 | pending |
 | M3-INT | M3 integration: wiring of the split classes | new | integration | M3 | high | M3-01, M3-02, M3-03, M3-04, M3-05, M3-06, M3-07, M3-08, M3-09 | pending |
@@ -91,6 +91,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-04 | 2026-12-22 | pass | 57/57 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
 | M3-05 | 2026-12-22 | pass | 71/71 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.1 |
 | M3-06 | 2026-12-22 | pass | 88/88 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.0 |
+| M3-07 | 2026-12-23 | pass | 94/94 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 6.3 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -629,13 +630,13 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Description:** Kept in M3 by the human's choice (no simplification). For now it only wraps words.
 
 **Acceptance criteria**
-- [ ] AC1: `Parser.parse([echo, a])` returns a `Pipeline` with one `SimpleCommand(args=[echo, a], redirections=[])`.
-- [ ] AC2: `parse([])` returns one `SimpleCommand` with empty args (M4-01 skips blank lines before parsing; until then the executor's crash on empty args stays as pinned).
-- [ ] AC3: `parse([""])` → args `[""]`.
-- [ ] AC4: the records are immutable: changing the input list after parsing doesn't change the command.
+- [x] AC1: `Parser.parse([echo, a])` returns a `Pipeline` with one `SimpleCommand(args=[echo, a], redirections=[])`.
+- [x] AC2: `parse([])` returns one `SimpleCommand` with empty args (M4-01 skips blank lines before parsing; until then the executor's crash on empty args stays as pinned).
+- [x] AC3: `parse([""])` → args `[""]`.
+- [x] AC4: the records are immutable: changing the input list after parsing doesn't change the command.
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 
