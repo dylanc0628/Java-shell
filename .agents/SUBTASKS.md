@@ -30,7 +30,7 @@ Source: `.agents/PLAN.md` (approved 2026-11-29). Decisions referenced as "decisi
 | M3-02 | Extract `PathResolver` | change | unit | M3 | high | M2-INT | done |
 | M3-03 | `ShellState`, `Io`, `Command` | new | unit | M3 | normal | M2-INT | done |
 | M3-04 | `EchoCommand`, `PwdCommand`, `ExitCommand` | change | unit | M3 | normal | M3-03 | done |
-| M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | pending |
+| M3-05 | `CdCommand` | change | unit | M3 | high | M3-03 | done |
 | M3-06 | `TypeCommand` + `Builtins` registry | change | unit | M3 | normal | M3-02, M3-04, M3-05 | pending |
 | M3-07 | `Parser` + command records | new | unit | M3 | normal | M3-01 | pending |
 | M3-08 | `Executor` | change | integration | M3 | high | M3-06, M3-07 | pending |
@@ -89,6 +89,7 @@ Full suite (all levels, cache bypassed) at the end of every subtask. Durations i
 | M3-02 | 2026-12-21 | pass | 46/46 | 69/69 | 7/7 | 0.1 | 6.0 | 7.3 | 24.9 |
 | M3-03 | 2026-12-22 | pass | 50/50 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
 | M3-04 | 2026-12-22 | pass | 57/57 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 4.9 |
+| M3-05 | 2026-12-22 | pass | 71/71 | 69/69 | 7/7 | 0.0 | 0.0 | 0.0 | 5.1 |
 
 ## Shared test conventions
 These apply to every subtask below; individual subtasks only add to them.
@@ -580,18 +581,18 @@ These apply to every subtask below; individual subtasks only add to them.
 - **Files (expected):** `src/main/java/shell/command/CdCommand.java`, `src/main/java/shell/Main.java`; tests: `src/test/java/shell/command/CdCommandTest.java` (`@TempDir`)
 
 **Acceptance criteria**
-- [ ] AC0: current behavior pinned by M2-04.
-- [ ] AC1: absolute, relative and `..` paths set `state.currentDir()` to the canonical dir (symlinks resolved, as today) and print nothing.
-- [ ] AC2: `~` → `HOME` from the state's env; `~/x` → `HOME` + `/x`; `~x` is a relative path.
-- [ ] AC3: a missing dir or a non-directory → `cd: <arg after ~ expansion>: No such file or directory` on `io.out()` (stream unchanged until M4-03), dir unchanged.
-- [ ] AC4: with `HOME` absent, the process-level behavior pinned by M2-04 AC8 is preserved (fixed in M4-05, not here).
+- [x] AC0: current behavior pinned by M2-04.
+- [x] AC1: absolute, relative and `..` paths set `state.currentDir()` to the canonical dir (symlinks resolved, as today) and print nothing.
+- [x] AC2: `~` → `HOME` from the state's env; `~/x` → `HOME` + `/x`; `~x` is a relative path.
+- [x] AC3: a missing dir or a non-directory → `cd: <arg after ~ expansion>: No such file or directory` on `io.out()` (stream unchanged until M4-03), dir unchanged.
+- [x] AC4: with `HOME` absent, the process-level behavior pinned by M2-04 AC8 is preserved (fixed in M4-05, not here).
 
 **Notes / assumptions**
 - The `IOException` → `<arg> failed to execute` path is kept but can't be tested reliably.
 - Moving from `java.io.File` to `Path` is allowed only if the M2 pins stay green (STYLE.md: `File` stays unless the subtask changes that code; this one does).
 
-**Status:** pending
-**Attempts (current red test):** 0/3
+**Status:** done
+**Attempts (current red test):** 1/3
 
 ---
 

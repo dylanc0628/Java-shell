@@ -1,10 +1,10 @@
 package shell;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
+import shell.command.CdCommand;
 import shell.command.Command;
 import shell.command.EchoCommand;
 import shell.command.ExitCommand;
@@ -25,6 +25,7 @@ public class Main {
             Command exitCommand = new ExitCommand();
             Command echoCommand = new EchoCommand();
             Command pwdCommand = new PwdCommand();
+            Command cdCommand = new CdCommand();
 
             while (!state.exitRequested()) {
                 System.out.print("$ ");
@@ -54,27 +55,7 @@ public class Main {
                     }
                     case "pwd" -> pwdCommand.run(arguments, state, io);
 
-                    case "cd" -> {
-                        if (arguments.get(1).equals("~")) {
-                            arguments.set(1, System.getenv("HOME"));
-                        } else if (arguments.get(1).startsWith("~/")) {
-                            arguments.set(
-                                    1, System.getenv("HOME") + arguments.get(1).substring(1));
-                        }
-                        File file = new File(arguments.get(1));
-                        if (!file.isAbsolute()) {
-                            file = new File(state.currentDir().toFile(), arguments.get(1));
-                        }
-                        try {
-                            if (file.isDirectory()) {
-                                state.changeDir(Path.of(file.getCanonicalPath()));
-                            } else {
-                                System.out.println("cd: " + arguments.get(1) + ": No such file or directory");
-                            }
-                        } catch (IOException e) {
-                            System.out.println(arguments.get(1) + " failed to execute");
-                        }
-                    }
+                    case "cd" -> cdCommand.run(arguments, state, io);
                     default -> {
                         if (new PathResolver(System.getenv("PATH"))
                                 .find(arguments.get(0))
