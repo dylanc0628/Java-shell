@@ -17,18 +17,18 @@ Run or resume Phase 2 from `.agents/plugins/tdd-workflow/rules/AGENTS.md` for on
 3. Initialize `update_steps` with the applicable checklist for this subtask's `Kind` and `Risk`, and keep `update_focus` + `.agents/SUBTASKS.md`'s `Status` updated at phase transitions.
 
 ## 2. Run the Automated Pre-Approval Loop
-Follow `.agents/plugins/tdd-workflow/rules/AGENTS.md`, reusing each role's subagent conversation within this subtask via `send_message` (except when escalating `Model` to `"pro"` for `debug` or `fix` attempt `3/3`):
+Follow `.agents/plugins/tdd-workflow/rules/AGENTS.md`, reusing each role's subagent conversation within this subtask via `send_message` (except when escalating `Model` to `"Gemini Carbon (High)"` for `debug` or `fix` attempt `3/3`):
 
 - **`Kind: new` or `Kind: change`:**
-  1. `characterize` (`Kind: change` only) → `tester` pins AC0 current behavior (writes checkpoint report).
-  2. `red` (`tester`) ⇄ `green` (`developer`) → `verify` (`tester`):
+  1. `characterize` (`Kind: change` only) → `tester` (`Model="Gemini Neon (Medium)"`) pins AC0 current behavior (writes checkpoint report).
+  2. `red` (`tester`, `Model="Gemini Neon (Medium)"`) ⇄ `green` (`developer`, `Model="Gemini Helium (High)"`) → `verify` (`tester`):
      - **`Risk: normal` + `Type: unit`:** `tester` may batch all unmet unit ACs (one distinct test method per AC) in a single `red` pass → single `developer` `green` pass → `tester` unit `verify` (`gw.sh test`), plus a second batch if `Main` rewiring is separate.
      - **`Risk: high` (or integration/E2E):** strict 1-AC-at-a-time `red ⇄ green → verify`.
      - Routine `red`, `green`, `fix`, `refactor`, and `verify` turns use concise `<= 5`-line chat hand-offs without writing `.agents/reports/` files.
-     - On verification failure: `tester` (`Step: debug`, `Model="pro"`, writes debug report) → `developer` (`Step: fix`; `Model="pro"` on attempt `3/3`). Enforce the **3-attempt cap** per red test/batch.
+     - On verification failure: `tester` (`Step: debug`, `Model="Gemini Carbon (High)"`, writes debug report) → `developer` (`Step: fix`; `Model="Gemini Carbon (High)"` on attempt `3/3`). Enforce the **3-attempt cap** per red test/batch.
   3. `refactor` (`developer` cleans up, adds Javadoc on new/changed public API, and runs the single-command `spotlessApply checkstyleMain compileJava ... javadoc` pre-flight) → `verify` (`tester` runs full per-change levels `gw.sh test integrationTest`).
-  4. `analyze` (`analyzer`, `Model="flash"`, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` re-check; route `act` simplicity items once through `developer` (`refactor`) → `tester`.
-  5. `audit` (`auditor`, `Model="pro"`, **`Risk: high` only**, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` → `auditor` re-check.
+  4. `analyze` (`analyzer`, `Model="Gemini Neon (Medium)"`, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` re-check; route `act` simplicity items once through `developer` (`refactor`) → `tester`.
+  5. `audit` (`auditor`, `Model="Gemini Carbon (High)"`, **`Risk: high` only**, writes checkpoint report): route blocking findings through `developer` → `tester` → `analyzer` → `auditor` re-check.
 - **`Kind: backfill`:**
   1. `characterize` (`tester`) → `analyze` (`analyzer`) → `audit` (`auditor`, `Risk: high` only).
 - **`Kind: tooling`:**

@@ -6,21 +6,23 @@ Subagents don't spawn or message each other directly, so you relay every hand-of
 
 ## Agents
 
+Preferred **orchestrator** (main session UI `Model Selection`): `Gemini Neon (Medium)`.
+
 | Agent (`TypeName`) | Role | May edit | `Model` tier (override) |
 |---|---|---|---|
-| `planner` | Plan, subtasks, risk flags | `.agents/PLAN.md`, `.agents/SUBTASKS.md` | `pro` |
-| `tester` | Red tests, **runs all tests**, debugs | test files only | `inherit` (debug → `pro`) |
-| `developer` | Minimal code, refactor, Javadoc on new public API. Builds; **never runs tests** | source, build files, tool configs | `inherit` (fix 3/3 → `pro`) |
-| `analyzer` | Lint, static analysis, simplicity review | nothing (report file only) | `flash` |
-| `auditor` | Review + risk audit, **`Risk: high` only** | nothing (report file only) | `pro` |
-| `documentor` | CHANGELOG, README, docs | `docs/`, `README.md`, `CHANGELOG.md` | `flash` (wrap-up → `inherit`) |
+| `planner` | Plan, subtasks, risk flags | `.agents/PLAN.md`, `.agents/SUBTASKS.md` | `Gemini Carbon (High)` |
+| `tester` | Red tests, **runs all tests**, debugs | test files only | `Gemini Neon (Medium)` (debug → `Gemini Carbon (High)`) |
+| `developer` | Minimal code, refactor, Javadoc on new public API. Builds; **never runs tests** | source, build files, tool configs | `Gemini Helium (High)` (fix 3/3 → `Gemini Carbon (High)`) |
+| `analyzer` | Lint, static analysis, simplicity review | nothing (report file only) | `Gemini Neon (Medium)` |
+| `auditor` | Review + risk audit, **`Risk: high` only** | nothing (report file only) | `Gemini Carbon (High)` |
+| `documentor` | CHANGELOG, README, docs | `docs/`, `README.md`, `CHANGELOG.md` | `flash` (wrap-up → `Gemini Neon (Medium)`) |
 
-Pass the `Model` value above when calling `invoke_subagent`, applying the listed overrides (`tester` debug → `pro`, `developer` fix attempt `3/3` → `pro`, `documentor` wrap-up → `inherit`) unless the human explicitly asks for a different model.
+Pass the `Model` value above when calling `invoke_subagent`, applying the listed overrides (`tester` debug → `Gemini Carbon (High)`, `developer` fix attempt `3/3` → `Gemini Carbon (High)`, `documentor` wrap-up → `Gemini Neon (Medium)`) unless the human explicitly asks for a different model.
 
 ### Subagent Conversation Reuse Within a Subtask
 - Launch a subagent once per subtask with `invoke_subagent(TypeName=..., Role=..., Model=..., Prompt=...)`, which returns a `conversationId`.
 - For subsequent turns of the **same role within the same subtask** (e.g., `tester` across `red` and `verify` steps, `developer` across `green`, `fix`, and `refactor`, or `analyzer`/`auditor` re-checks), reuse that subagent's `conversationId` via `send_message` so it keeps context without cold-starting.
-- Exception: when an override changes the model tier mid-subtask (such as `tester` entering `debug` on `pro` or `developer` entering `fix` attempt `3/3` on `pro`), launch a fresh `invoke_subagent` call with `Model="pro"`.
+- Exception: when an override changes the model tier mid-subtask (such as `tester` entering `debug` on `Gemini Carbon (High)` or `developer` entering `fix` attempt `3/3` on `Gemini Carbon (High)`), launch a fresh `invoke_subagent` call with `Model="Gemini Carbon (High)"`.
 - Start fresh subagent instances when moving to a **new** subtask.
 
 ### Git & Attribution Rules
@@ -55,7 +57,7 @@ Process one subtask at a time, in dependency order. Update the subtask's `Status
    - **`Risk: normal` unit subtasks (`Type: unit`):** `tester` may batch all unmet unit ACs of the subtask into a single `red` pass (one distinct, behavior-named test method per AC) and confirm every new test fails for the expected reason, followed by a single `green` pass. (If a `Risk: normal` `change` subtask separates unit extraction from `Main` rewiring, two batches—unit ACs first, `Main` wiring AC second—is also encouraged.)
 2. **Green** `developer`: write the minimum code and build it, without running tests. Then `tester` (`Step: verify`) runs verification:
    - On intermediate `green` cycles where changes are isolated to unit classes not yet wired into `Main` or `src/integrationTest`, `tester` runs the **unit** suite (`gw.sh test`) for fast feedback. Whenever `Main`, wired production callers, or integration tests are touched, `tester` runs full per-change levels (`gw.sh test integrationTest`).
-   - Fail → `tester` (`Step: debug`, `Model="pro"`) diagnosis → `developer` (`Step: fix`). **Cap: 3 developer attempts per red test/batch.** You number the attempts (`1/3`, `2/3`, `3/3`). On the 3rd failure, set `Status: blocked` in `SUBTASKS.md` and stop: 🛑 send it to the human with links to the reports.
+   - Fail → `tester` (`Step: debug`, `Model="Gemini Carbon (High)"`) diagnosis → `developer` (`Step: fix`; `Model="Gemini Carbon (High)"` on attempt `3/3`). **Cap: 3 developer attempts per red test/batch.** You number the attempts (`1/3`, `2/3`, `3/3`). On the 3rd failure, set `Status: blocked` in `SUBTASKS.md` and stop: 🛑 send it to the human with links to the reports.
    - Pass → back to step 1 until every AC is met.
 3. **Refactor** `developer`: clean up with no change in behavior, add **Javadoc on every new or changed public symbol**, and run the single-command pre-flight (`gw.sh spotlessApply checkstyleMain compileJava testClasses integrationTestClasses e2eTestClasses javadoc`, no tests). Then `tester` (`Step: verify`) runs **all per-change levels** (`gw.sh test integrationTest`).
 4. **Analyze** `analyzer`.

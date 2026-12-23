@@ -26,9 +26,9 @@ If the repository already contains application source code, **stop** and recomme
 4. 🛑 **Approval Gate:** Ask the user to review and approve both `.agents/PROJECT.md` and `.agents/STYLE.md` before proceeding.
 
 ## Phase 1: Planning (`planner` subagent)
-5. Invoke `planner` (`Model="pro"`, Mode A) to write `.agents/PLAN.md`.
+5. Invoke `planner` (`Model="Gemini Carbon (High)"`, Mode A) to write `.agents/PLAN.md`.
    - 🛑 Present a concise summary and link `.agents/PLAN.md` for human approval (looping back through `planner` Mode C if the user requests changes).
-6. Once `PLAN.md` is approved, invoke `planner` (`Model="pro"`, Mode B) to break the plan into ordered subtasks in `.agents/SUBTASKS.md`, each with `Kind`, `Type`, acceptance criteria, and `Risk` flag (ending each milestone with `<M>-INT` and covering E2E scenarios).
+6. Once `PLAN.md` is approved, invoke `planner` (`Model="Gemini Carbon (High)"`, Mode B) to break the plan into ordered subtasks in `.agents/SUBTASKS.md`, each with `Kind`, `Type`, acceptance criteria, and `Risk` flag (ending each milestone with `<M>-INT` and covering E2E scenarios).
    - 🛑 Ask the user to approve `.agents/SUBTASKS.md`.
 
 Stop once `SUBTASKS.md` is approved, and tell the user they can say **"next"** (or **"run next subtask"**) to begin Phase 2.

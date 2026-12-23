@@ -18,14 +18,14 @@ Apply this procedure to bring an existing repository under the TDD Multi-Agent W
 3. Ask the user **only** about genuine gaps and conflicts, in batches of **4 questions or fewer** via `ask_question` (with `(Recommended)` on the first option).
    - 🛑 Ask the user to approve `.agents/PROJECT.md` and `.agents/STYLE.md`.
 4. **Baseline:**
-   - Invoke `tester` (`Step: baseline`, `Model="inherit"`) to build and run every existing test level without changing code.
-   - Invoke `analyzer` (`Mode: baseline`, `Model="flash"`) to run a full-project static-analysis pass.
+   - Invoke `tester` (`Step: baseline`, `Model="Gemini Neon (Medium)"`) to build and run every existing test level without changing code.
+   - Invoke `analyzer` (`Mode: baseline`, `Model="Gemini Neon (Medium)"`) to run a full-project static-analysis pass.
    - Ensure both summaries are recorded in `.agents/BASELINE.md` and present a concise summary to the user. Pre-existing failures are not fixed automatically; the `planner` proposes subtasks or "leave" decisions for them.
 
 ## Phase 1: Inventory & Planning (`planner` subagent)
-5. Invoke `planner` (`Model="pro"`, Mode D: inventory) to write `.agents/PLAN.md` covering current module status, backfill candidates, pre-existing defects, and milestones for remaining work.
+5. Invoke `planner` (`Model="Gemini Carbon (High)"`, Mode D: inventory) to write `.agents/PLAN.md` covering current module status, backfill candidates, pre-existing defects, and milestones for remaining work.
    - 🛑 Present `.agents/PLAN.md` for human approval, confirming which modules receive characterization backfill tests.
-6. Once `PLAN.md` is approved, invoke `planner` (`Model="pro"`, Mode B) to write `.agents/SUBTASKS.md` (with `Kind`, `Type`, acceptance criteria, `Risk`, `<M>-INT` integration subtasks, and E2E subtasks).
+6. Once `PLAN.md` is approved, invoke `planner` (`Model="Gemini Carbon (High)"`, Mode B) to write `.agents/SUBTASKS.md` (with `Kind`, `Type`, acceptance criteria, `Risk`, `<M>-INT` integration subtasks, and E2E subtasks).
    - 🛑 Ask the user to approve `.agents/SUBTASKS.md`.
 
 Stop once `SUBTASKS.md` is approved, and tell the user they can say **"next"** (or **"run next subtask"**) to begin Phase 2.
